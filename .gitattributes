@@ -1,0 +1,2 @@
+# Los datos crudos son evidencia primaria: git no debe convertir ni un byte (saltos de línea incluidos)
+datos_crudos/** -text

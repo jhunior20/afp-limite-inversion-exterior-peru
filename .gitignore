@@ -1,0 +1,6 @@
+# Entorno virtual y archivos locales (no se suben)
+.venv/
+__pycache__/
+*.pyc
+.env
+.ipynb_checkpoints/
