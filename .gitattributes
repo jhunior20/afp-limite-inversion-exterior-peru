@@ -1,2 +1,4 @@
 # Los datos crudos son evidencia primaria: git no debe convertir ni un byte (saltos de línea incluidos)
 datos_crudos/** -text
+docs/verificacion/*.json -text
+docs/verificacion/verificacion_hash_portal_oficial_BCRP_*.csv -text

@@ -2794,3 +2794,404 @@
 2026-11-19 10:05:25 | 02_scraping_web | RESUMEN | SBS 325/325 archivos (264 XLS + 61 ZIP) | .XLS que en realidad son xlsx: 8 (FP-1359 2018-03, FP-1359 2018-05, FP-1356 2018-07, FP-1356 2018-11, FP-1359 2019-02, FP-1359 2019-03, FP-1359 2021-03, FP-1359 2021-12)
 2026-11-19 10:05:25 | 02_scraping_web | RESUMEN | Y = 60332 filas | X2 = 207084 filas (3489 del exterior) | X1 = 32 filas
 2026-11-19 10:05:25 | 02_scraping_web | FIN
+2026-11-19 10:50:04 | 02_scraping_web | robots.txt https://web.archive.org/robots.txt | HTTP 404 (text/html) | sin restricciones
+2026-11-19 10:50:06 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/Circular-025-2009-BCRP.pdf | ya existe, no se solicita de nuevo | copia del 20091127204943 | sha256=52e399bc2cd5381293275452a06908cbd7fbcdc55cb9efee0bfc6055a5fdd6ca
+2026-11-19 10:50:06 | 02_scraping_web | 025-2009: 1 valor(es) del límite extraído(s) (fecha circular 2009-10-16, deja sin efecto 017-2008)
+2026-11-19 10:50:07 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/Circular-004-2010-BCRP.pdf | ya existe, no se solicita de nuevo | copia del 20150926055336 | sha256=3c6eefdedfd7c934d01f4c93331b572020f62065d6d37d0af0cfbc31f7b09a8e
+2026-11-19 10:50:07 | 02_scraping_web | 004-2010: 1 valor(es) del límite extraído(s) (fecha circular 2010-01-26, deja sin efecto 025-2009)
+2026-11-19 10:50:08 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/Circular-015-2010-BCRP.pdf | ya existe, no se solicita de nuevo | copia del 20150926071937 | sha256=63128499c6783724654200e549919d5fd1683f4d5643cf77a1bb78c24b7f4ce4
+2026-11-19 10:50:09 | 02_scraping_web | 015-2010: 1 valor(es) del límite extraído(s) (fecha circular 2010-06-15, deja sin efecto 004-2010)
+2026-11-19 10:50:14 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/Circular-019-2010-BCRP.pdf | ya existe, no se solicita de nuevo | copia del 20150926065218 | sha256=25ab2a636a60b055122e9d3cc395f94e61eb918721c3a3c8c96b40ed747172ce
+2026-11-19 10:50:14 | 02_scraping_web | 019-2010: 1 valor(es) del límite extraído(s) (fecha circular 2010-07-15, deja sin efecto 015-2010)
+2026-11-19 10:50:16 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/Circular-030-2010-BCRP.pdf | ya existe, no se solicita de nuevo | copia del 20120816095020 | sha256=734b7e63fbdb4d0bb4c60acc99f6f235d73e5b2c297415e611a016c36938ecb8
+2026-11-19 10:50:16 | 02_scraping_web | 030-2010: 1 valor(es) del límite extraído(s) (fecha circular 2010-09-14, deja sin efecto 019-2010)
+2026-11-19 10:50:16 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/circular-003-2013-bcrp.pdf | ya existe, no se solicita de nuevo | copia del 20150925135957 | sha256=a395f1bb9c9e80dde8d5c6f73814871e41c2c674d95894dbb3065afcbf20eff6
+2026-11-19 10:50:16 | 02_scraping_web | 003-2013: 1 valor(es) del límite extraído(s) (fecha circular 2013-01-21, deja sin efecto 030-2010)
+2026-11-19 10:50:18 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/circular-008-2013-bcrp.pdf | ya existe, no se solicita de nuevo | copia del 20191023162004 | sha256=4b6c3d6a4e4bfc07397657fbe6e414e643130ece52ab36fe0801374c19887ea4
+2026-11-19 10:50:18 | 02_scraping_web | 008-2013: 1 valor(es) del límite extraído(s) (fecha circular 2013-02-14, deja sin efecto 003-2013)
+2026-11-19 10:50:21 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/circular-015-2013-bcrp.pdf | ya existe, no se solicita de nuevo | copia del 20130618052303 | sha256=37ee18d18d452b85ae4c5461ca59c52621f6428db1caf5c45fc56d35582672e7
+2026-11-19 10:50:21 | 02_scraping_web | 015-2013: 1 valor(es) del límite extraído(s) (fecha circular 2013-04-05, deja sin efecto 008-2013)
+2026-11-19 10:50:22 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/circular-045-2013-bcrp.pdf | ya existe, no se solicita de nuevo | copia del 20140902044342 | sha256=4dc8b13fd75db6fb89363ccea0560cd6b52c066d8e0d22136d8e542b1bd8c442
+2026-11-19 10:50:22 | 02_scraping_web | 045-2013: 8 valor(es) del límite extraído(s) (fecha circular 2013-12-13, deja sin efecto 015-2013)
+2026-11-19 10:50:23 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/circular-032-2014-bcrp.pdf | ya existe, no se solicita de nuevo | copia del 20150925105251 | sha256=9d449db15ad3e98cb69eb589f5f73df0291a4832c5cc6737c448faa30e9e5d40
+2026-11-19 10:50:23 | 02_scraping_web | 032-2014: 4 valor(es) del límite extraído(s) (fecha circular 2014-09-17, deja sin efecto 045-2013)
+2026-11-19 10:50:24 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/circular-015-2017-bcrp.pdf | ya existe, no se solicita de nuevo | copia del 20191023185604 | sha256=9822dec3875b6581baefc3c9ad3f17d4380c8cee61c8cb3787432a9cf30f8c2a
+2026-11-19 10:50:24 | 02_scraping_web | 015-2017: 2 valor(es) del límite extraído(s) (fecha circular 2017-04-28, deja sin efecto 032-2014)
+2026-11-19 10:50:26 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/circular-023-2017-bcrp.pdf | ya existe, no se solicita de nuevo | copia del 20191023185621 | sha256=740cbe298324ef91dfbff2f05cd140ede62fd495e17a27687414599ead68789a
+2026-11-19 10:50:26 | 02_scraping_web | 023-2017: 2 valor(es) del límite extraído(s) (fecha circular 2017-07-13, deja sin efecto 015-2017)
+2026-11-19 10:50:30 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/circular-003-2018-bcrp.pdf | ya existe, no se solicita de nuevo | copia del 20191023173029 | sha256=c45e40759b3bae328ee1d5e412838af97267aa5a7a46e88bd770c1979926242b
+2026-11-19 10:50:30 | 02_scraping_web | 003-2018: 2 valor(es) del límite extraído(s) (fecha circular 2018-01-25, deja sin efecto 023-2017)
+2026-11-19 10:50:30 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/circular-012-2018-bcrp.pdf | ya existe, no se solicita de nuevo | copia del 20191023173008 | sha256=3e0e805e5ad4c54e2b593acc524b5dd6d6db203e04888113263f28d5f199d90f
+2026-11-19 10:50:30 | 02_scraping_web | 012-2018: 2 valor(es) del límite extraído(s) (fecha circular 2018-03-23, deja sin efecto 003-2018)
+2026-11-19 10:50:32 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/circular-017-2018-bcrp.pdf | ya existe, no se solicita de nuevo | copia del 20191023173007 | sha256=01f4ffd27e096ac9f6df4e50306457c11cf0093d1742c34660ff28ffa06a5eb4
+2026-11-19 10:50:32 | 02_scraping_web | 017-2018: 2 valor(es) del límite extraído(s) (fecha circular 2018-05-28, deja sin efecto 012-2018)
+2026-11-19 10:50:34 | 02_scraping_web | REUSO datos_crudos/bcrp_circulares/circular-027-2018-bcrp.pdf | ya existe, no se solicita de nuevo | copia del 20190717185256 | sha256=eef9a342324367b6ff285377eeff3837f93940a5ec76de3959b579d278be7e4a
+2026-11-19 10:50:34 | 02_scraping_web | 027-2018: 2 valor(es) del límite extraído(s) (fecha circular 2018-07-26, deja sin efecto 017-2018)
+2026-11-19 10:50:34 | 02_scraping_web | guardado datos_crudos/datos_crudos_bcrp_circulares_2024200505K.csv | 32 filas
+2026-11-19 10:50:34 | 02_scraping_web | guardado datos_crudos/datos_crudos_bcrp_circulares_2024200505K.xlsx | hojas: X1_circulares
+2026-11-19 10:50:34 | 02_scraping_web | X1 | estado por circular: 025-2009=reuso, 004-2010=reuso, 015-2010=reuso, 019-2010=reuso, 030-2010=reuso, 003-2013=reuso, 008-2013=reuso, 015-2013=reuso, 045-2013=reuso, 032-2014=reuso, 015-2017=reuso, 023-2017=reuso, 003-2018=reuso, 012-2018=reuso, 017-2018=reuso, 027-2018=reuso
+2026-11-19 12:00:11 | 03_limpieza | Inicio de la limpieza
+2026-11-19 12:00:12 | 03_limpieza | Leído datos_crudos_web_Y_valor_cuota_2024200505K.csv: 60332 filas
+2026-11-19 12:00:12 | 03_limpieza | Y: 2325 cierres mensuales AFP-fondo; meses incompletos detectados: 3
+2026-11-19 12:00:12 | 03_limpieza | Leído datos_crudos_web_X2_cartera_exterior_2024200505K.csv: 207084 filas
+2026-11-19 12:00:12 | 03_limpieza | X2: 2325 filas AFP-fondo-mes; meses sin cartera (total = 0): 7
+2026-11-19 12:00:12 | 03_limpieza | Leído datos_crudos_web_X1_limite_operativo_2024200505K.csv: 32 filas
+2026-11-19 12:00:12 | 03_limpieza | X1: 192 meses construidos desde 32 registros de vigencia
+2026-11-19 12:00:12 | 03_limpieza | Leído datos_crudos_api_X3_tipo_cambio_2024200505K.csv: 193 filas
+2026-11-19 12:00:12 | 03_limpieza | Leído datos_crudos_api_C1_acwi_2024200505K.csv: 4046 filas
+2026-11-19 12:00:12 | 03_limpieza | Leído datos_crudos_api_C2_igbvl_2024200505K.csv: 4197 filas
+2026-11-19 12:00:12 | 03_limpieza | Validaciones OK: N=2303, excluidas=7, cambios X1=30, máx. unidades/mes=13
+2026-11-19 12:00:12 | 03_limpieza | Guardado datos_procesados_2024200505K.csv: 2303 filas x 10 columnas
+2026-11-19 12:00:12 | 03_limpieza | SHA-256 datos_procesados_2024200505K.csv: bfbc9318bdc4052b4a6bc10f68d428ab604f4f194186bfd0780905b3de0fa727
+2026-11-19 12:00:12 | 03_limpieza | Fin de la limpieza
+2026-11-19 12:00:19 | 03_limpieza | Inicio de la limpieza
+2026-11-19 12:00:19 | 03_limpieza | Leído datos_crudos_web_Y_valor_cuota_2024200505K.csv: 60332 filas
+2026-11-19 12:00:20 | 03_limpieza | Y: 2325 cierres mensuales AFP-fondo; meses incompletos detectados: 3
+2026-11-19 12:00:20 | 03_limpieza | Leído datos_crudos_web_X2_cartera_exterior_2024200505K.csv: 207084 filas
+2026-11-19 12:00:20 | 03_limpieza | X2: 2325 filas AFP-fondo-mes; meses sin cartera (total = 0): 7
+2026-11-19 12:00:20 | 03_limpieza | Leído datos_crudos_web_X1_limite_operativo_2024200505K.csv: 32 filas
+2026-11-19 12:00:20 | 03_limpieza | X1: 192 meses construidos desde 32 registros de vigencia
+2026-11-19 12:00:20 | 03_limpieza | Leído datos_crudos_api_X3_tipo_cambio_2024200505K.csv: 193 filas
+2026-11-19 12:00:20 | 03_limpieza | Leído datos_crudos_api_C1_acwi_2024200505K.csv: 4046 filas
+2026-11-19 12:00:20 | 03_limpieza | Leído datos_crudos_api_C2_igbvl_2024200505K.csv: 4197 filas
+2026-11-19 12:00:20 | 03_limpieza | Validaciones OK: N=2303, excluidas=7, cambios X1=30, máx. unidades/mes=13
+2026-11-19 12:00:20 | 03_limpieza | Guardado datos_procesados_2024200505K.csv: 2303 filas x 10 columnas
+2026-11-19 12:00:20 | 03_limpieza | SHA-256 datos_procesados_2024200505K.csv: bfbc9318bdc4052b4a6bc10f68d428ab604f4f194186bfd0780905b3de0fa727
+2026-11-19 12:00:20 | 03_limpieza | Fin de la limpieza
+2026-11-19 18:46:58 | verificacion | Inicio | User-Agent: UNCP-FinanzasI-2024200505K/1.0 (uso academico)
+2026-11-19 18:46:59 | verificacion | robots.txt https://web.archive.org/robots.txt | HTTP 404 (text/html) | sin restricciones
+2026-11-19 18:47:00 | verificacion | 025-2009: 5/5 capturas idénticas (20091127204943 a 20260513101941) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:01 | verificacion | 004-2010: 3/3 capturas idénticas (20150926055336 a 20260416114453) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:03 | verificacion | 015-2010: 3/3 capturas idénticas (20150926071937 a 20260416114400) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:05 | verificacion | 019-2010: 3/3 capturas idénticas (20150926065218 a 20260416115323) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:06 | verificacion | 030-2010: 8/8 capturas idénticas (20120816095020 a 20260416115214) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:10 | verificacion | 003-2013: 2/2 capturas idénticas (20150925135957 a 20191023162006) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:10 | verificacion | 008-2013: 1/1 capturas idénticas (20191023162004 a 20191023162004) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:12 | verificacion | 015-2013: 2/2 capturas idénticas (20130618052303 a 20191023161944) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:14 | verificacion | 045-2013: 3/3 capturas idénticas (20140902044342 a 20191023161947) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:15 | verificacion | 032-2014: 3/3 capturas idénticas (20150925105251 a 20191023174723) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:18 | verificacion | 015-2017: 1/1 capturas idénticas (20191023185604 a 20191023185604) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:18 | verificacion | 023-2017: 1/1 capturas idénticas (20191023185621 a 20191023185621) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:20 | verificacion | 003-2018: 2/2 capturas idénticas (20191023173029 a 20251112043231) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:22 | verificacion | 012-2018: 2/2 capturas idénticas (20191023173008 a 20251112052940) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:23 | verificacion | 017-2018: 2/2 capturas idénticas (20191023173007 a 20251112060322) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:25 | verificacion | 027-2018: 3/3 capturas idénticas (20190717185256 a 20251112053651) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:47:25 | verificacion | Guardado verificacion_hash_circulares_wayback.csv: 16 circulares, 16 OK
+2026-11-19 18:47:27 | verificacion | robots.txt https://estadisticas.bcrp.gob.pe/robots.txt | HTTP 404 (text/html; charset=UTF-8) | sin restricciones
+2026-11-19 18:47:28 | verificacion | GET https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01198MM/json/2009-12/2025-12 | HTTP 200 | 193 meses | Sistema privado de pensiones - Cartera de Inversiones - Inversiones en el Exterior (composición porcentual)
+2026-11-19 18:47:28 | verificacion | Guardado verificacion_X2_sistema_vs_BCRP_PN01198MM.csv: 193 meses; coinciden (|dif| <= 0.01 pp): 164; difieren: 29; máx. |dif| = 2.3200 pp
+2026-11-19 18:47:28 | verificacion | Fin
+2026-11-19 18:50:03 | verificacion | Inicio | User-Agent: UNCP-FinanzasI-2024200505K/1.0 (uso academico)
+2026-11-19 18:50:04 | verificacion | robots.txt https://web.archive.org/robots.txt | HTTP 404 (text/html) | sin restricciones
+2026-11-19 18:50:06 | verificacion | 025-2009: 5/5 capturas idénticas (20091127204943 a 20260513101941) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:07 | verificacion | 004-2010: 3/3 capturas idénticas (20150926055336 a 20260416114453) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:09 | verificacion | 015-2010: 3/3 capturas idénticas (20150926071937 a 20260416114400) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:10 | verificacion | 019-2010: 3/3 capturas idénticas (20150926065218 a 20260416115323) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:11 | verificacion | 030-2010: 8/8 capturas idénticas (20120816095020 a 20260416115214) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:13 | verificacion | 003-2013: 2/2 capturas idénticas (20150925135957 a 20191023162006) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:14 | verificacion | 008-2013: 1/1 capturas idénticas (20191023162004 a 20191023162004) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:16 | verificacion | 015-2013: 2/2 capturas idénticas (20130618052303 a 20191023161944) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:17 | verificacion | 045-2013: 3/3 capturas idénticas (20140902044342 a 20191023161947) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:19 | verificacion | 032-2014: 3/3 capturas idénticas (20150925105251 a 20191023174723) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:20 | verificacion | 015-2017: 1/1 capturas idénticas (20191023185604 a 20191023185604) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:21 | verificacion | 023-2017: 1/1 capturas idénticas (20191023185621 a 20191023185621) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:24 | verificacion | 003-2018: 2/2 capturas idénticas (20191023173029 a 20251112043231) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:26 | verificacion | 012-2018: 2/2 capturas idénticas (20191023173008 a 20251112052940) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:27 | verificacion | 017-2018: 2/2 capturas idénticas (20191023173007 a 20251112060322) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:28 | verificacion | 027-2018: 3/3 capturas idénticas (20190717185256 a 20251112053651) | OK: todas las capturas del PDF son idénticas al archivo usado
+2026-11-19 18:50:28 | verificacion | Guardado verificacion_hash_circulares_wayback.csv: 16 circulares, 16 OK
+2026-11-19 18:50:31 | verificacion | robots.txt https://estadisticas.bcrp.gob.pe/robots.txt | HTTP 404 (text/html; charset=UTF-8) | sin restricciones
+2026-11-19 18:50:32 | verificacion | GET https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01198MM/json/2009-12/2025-12 | HTTP 200 | 193 meses | Sistema privado de pensiones - Cartera de Inversiones - Inversiones en el Exterior (composición porcentual)
+2026-11-19 18:50:32 | verificacion | Guardado verificacion_X2_sistema_vs_BCRP_PN01198MM.csv: 193 meses; coinciden (|dif| <= 0.01 pp): 164; difieren: 29; máx. |dif| = 2.3200 pp
+2026-11-19 18:50:32 | verificacion | Fin
+2026-11-19 18:57:57 | 03_limpieza | Inicio de la limpieza
+2026-11-19 18:57:57 | 03_limpieza | Leído datos_crudos_web_Y_valor_cuota_2024200505K.csv: 60332 filas
+2026-11-19 18:57:57 | 03_limpieza | Y: 2325 cierres mensuales AFP-fondo; meses incompletos detectados: 3
+2026-11-19 18:57:57 | 03_limpieza | Leído datos_crudos_web_X2_cartera_exterior_2024200505K.csv: 207084 filas
+2026-11-19 18:57:58 | 03_limpieza | X2: 2325 filas AFP-fondo-mes; meses sin cartera (total = 0): 7
+2026-11-19 18:57:58 | 03_limpieza | Leído datos_crudos_web_X1_limite_operativo_2024200505K.csv: 32 filas
+2026-11-19 18:57:58 | 03_limpieza | X1: 192 meses construidos desde 32 registros de vigencia
+2026-11-19 18:57:58 | 03_limpieza | Leído datos_crudos_api_X3_tipo_cambio_2024200505K.csv: 193 filas
+2026-11-19 18:57:58 | 03_limpieza | Leído datos_crudos_api_C1_acwi_2024200505K.csv: 4046 filas
+2026-11-19 18:57:58 | 03_limpieza | Leído datos_crudos_api_C2_igbvl_2024200505K.csv: 4197 filas
+2026-11-19 18:57:58 | 03_limpieza | Validaciones OK: N=2303, excluidas=7, cambios X1=30, máx. unidades/mes=13
+2026-11-19 18:59:09 | 03_limpieza | Inicio de la limpieza
+2026-11-19 18:59:09 | 03_limpieza | Leído datos_crudos_web_Y_valor_cuota_2024200505K.csv: 60332 filas
+2026-11-19 18:59:09 | 03_limpieza | Y: 2325 cierres mensuales AFP-fondo; meses incompletos detectados: 3
+2026-11-19 18:59:10 | 03_limpieza | Leído datos_crudos_web_X2_cartera_exterior_2024200505K.csv: 207084 filas
+2026-11-19 18:59:10 | 03_limpieza | X2: 2325 filas AFP-fondo-mes; meses sin cartera (total = 0): 7
+2026-11-19 18:59:10 | 03_limpieza | Leído datos_crudos_web_X1_limite_operativo_2024200505K.csv: 32 filas
+2026-11-19 18:59:10 | 03_limpieza | X1: 192 meses construidos desde 32 registros de vigencia
+2026-11-19 18:59:10 | 03_limpieza | Leído datos_crudos_api_X3_tipo_cambio_2024200505K.csv: 193 filas
+2026-11-19 18:59:10 | 03_limpieza | Leído datos_crudos_api_C1_acwi_2024200505K.csv: 4046 filas
+2026-11-19 18:59:10 | 03_limpieza | Leído datos_crudos_api_C2_igbvl_2024200505K.csv: 4197 filas
+2026-11-19 18:59:10 | 03_limpieza | Validaciones OK: N=2303, excluidas=7, cambios X1=30, máx. unidades/mes=13
+2026-11-19 18:59:10 | 03_limpieza | Guardado datos_procesados_2024200505K.csv: 2303 filas x 10 columnas
+2026-11-19 18:59:10 | 03_limpieza | SHA-256 datos_procesados_2024200505K.csv: bfbc9318bdc4052b4a6bc10f68d428ab604f4f194186bfd0780905b3de0fa727
+2026-11-19 18:59:10 | 03_limpieza | Guardado datos_procesados_2024200505K.xlsx: hojas LEEME, Panel, Diccionario y Exclusiones
+2026-11-19 18:59:10 | 03_limpieza | Fin de la limpieza
+2026-11-19 19:02:25 | 03_limpieza | Inicio de la limpieza
+2026-11-19 19:02:25 | 03_limpieza | Leído datos_crudos_web_Y_valor_cuota_2024200505K.csv: 60332 filas
+2026-11-19 19:02:25 | 03_limpieza | Y: 2325 cierres mensuales AFP-fondo; meses incompletos detectados: 3
+2026-11-19 19:02:25 | 03_limpieza | Leído datos_crudos_web_X2_cartera_exterior_2024200505K.csv: 207084 filas
+2026-11-19 19:02:25 | 03_limpieza | X2: 2325 filas AFP-fondo-mes; meses sin cartera (total = 0): 7
+2026-11-19 19:02:25 | 03_limpieza | Leído datos_crudos_web_X1_limite_operativo_2024200505K.csv: 32 filas
+2026-11-19 19:02:25 | 03_limpieza | X1: 192 meses construidos desde 32 registros de vigencia
+2026-11-19 19:02:25 | 03_limpieza | Leído datos_crudos_api_X3_tipo_cambio_2024200505K.csv: 193 filas
+2026-11-19 19:02:25 | 03_limpieza | Leído datos_crudos_api_C1_acwi_2024200505K.csv: 4046 filas
+2026-11-19 19:02:25 | 03_limpieza | Leído datos_crudos_api_C2_igbvl_2024200505K.csv: 4197 filas
+2026-11-19 19:02:25 | 03_limpieza | Validaciones OK: N=2303, excluidas=7, cambios X1=30, máx. unidades/mes=13
+2026-11-19 19:02:25 | 03_limpieza | Guardado datos_procesados_2024200505K.csv: 2303 filas x 10 columnas
+2026-11-19 19:02:25 | 03_limpieza | SHA-256 datos_procesados_2024200505K.csv: bfbc9318bdc4052b4a6bc10f68d428ab604f4f194186bfd0780905b3de0fa727
+2026-11-19 19:02:26 | 03_limpieza | Guardado datos_procesados_2024200505K.xlsx: 2303 filas x 10 columnas
+2026-11-19 19:02:26 | 03_limpieza | Fin de la limpieza
+2026-11-19 21:04:51 | 04_analisis | Inicio del análisis
+2026-11-19 21:04:52 | 04_analisis | Datos leídos: 2303 filas, 15 unidades AFP-fondo
+2026-11-19 21:04:52 | 04_analisis | Tabla guardada: tabla1_descriptivos (.csv y .tex)
+2026-11-19 21:04:52 | 04_analisis | Tabla guardada: tabla1b_descriptivos_por_fondo (.csv y .tex)
+2026-11-19 21:04:52 | 04_analisis | Figura guardada: figura1_limite_vs_exterior.png
+2026-11-19 21:04:52 | 04_analisis | Figura guardada: figura2_rentabilidad_acumulada.png
+2026-11-19 21:04:52 | 04_analisis | Figura guardada: figura3_distribucion_rentabilidad.png
+2026-11-19 21:04:52 | 04_analisis | Tabla guardada: tabla2_correlaciones (.csv y .tex)
+2026-11-19 21:04:52 | 04_analisis | Figura guardada: figura4_mapa_correlaciones.png
+2026-11-19 21:04:53 | 04_analisis | Figura guardada: figura5_dispersion_Y_vs_explicativas.png
+2026-11-19 21:04:53 | 04_analisis | Figura guardada: figura6_correlacion_por_fondo.png
+2026-11-19 21:04:53 | 04_analisis | Tabla guardada: tabla2b_correlaciones_por_fondo (.csv y .tex)
+2026-11-19 21:04:54 | 04_analisis | Tabla guardada: tabla3_diagnosticos (.csv y .tex)
+2026-11-19 21:04:54 | 04_analisis | Tabla guardada: tabla4_modelo_principal (.csv y .tex)
+2026-11-19 21:04:54 | 04_analisis | Tabla guardada: tabla5_robustez (.csv y .tex)
+2026-11-19 21:04:55 | 04_analisis | Tabla guardada: tabla6_robustez_x1_por_tramos (.csv y .tex)
+2026-11-19 21:04:55 | 04_analisis | Figura guardada: figura7_coeficientes_robustez.png
+2026-11-19 21:04:55 | 04_analisis | RESUMEN DEL MODELO PRINCIPAL (EF + Driscoll-Kraay, ancho 4)
+2026-11-19 21:04:55 | 04_analisis | N = 2303 | unidades = 15 | R² within = 0.656
+2026-11-19 21:04:55 | 04_analisis | 
+2026-11-19 21:04:55 | 04_analisis | X1: Límite operativo             b = -0.0183  EE = 0.0119  p = 0.1249  IC95 = [-0.0417; 0.0051]
+2026-11-19 21:04:55 | 04_analisis | X2: % en el exterior (t−1)       b =  0.0015  EE = 0.0065  p = 0.8176  IC95 = [-0.0113; 0.0143]
+2026-11-19 21:04:55 | 04_analisis | X3: Var. tipo de cambio          b =  0.3142  EE = 0.0700  p = 0.0000  IC95 = [0.1769; 0.4515]
+2026-11-19 21:04:55 | 04_analisis | C1: Bolsa mundial (ACWI)         b =  0.3028  EE = 0.0245  p = 0.0000  IC95 = [0.2548; 0.3508]
+2026-11-19 21:04:55 | 04_analisis | C2: Bolsa de Lima (BVL)          b =  0.1984  EE = 0.0184  p = 0.0000  IC95 = [0.1624; 0.2345]
+2026-11-19 21:04:55 | 04_analisis | 
+2026-11-19 21:04:55 | 04_analisis | CD de Pesaran p = 0.0000 | Wooldridge p = 0.0021 | ADF de X1 p = 0.0146
+2026-11-19 21:04:55 | 04_analisis | Fin del análisis
+2026-11-19 21:05:08 | 04_analisis | Inicio del análisis
+2026-11-19 21:05:08 | 04_analisis | Datos leídos: 2303 filas, 15 unidades AFP-fondo
+2026-11-19 21:05:08 | 04_analisis | Tabla guardada: tabla1_descriptivos (.csv y .tex)
+2026-11-19 21:05:08 | 04_analisis | Tabla guardada: tabla1b_descriptivos_por_fondo (.csv y .tex)
+2026-11-19 21:05:08 | 04_analisis | Figura guardada: figura1_limite_vs_exterior.png
+2026-11-19 21:05:08 | 04_analisis | Figura guardada: figura2_rentabilidad_acumulada.png
+2026-11-19 21:05:08 | 04_analisis | Figura guardada: figura3_distribucion_rentabilidad.png
+2026-11-19 21:05:08 | 04_analisis | Tabla guardada: tabla2_correlaciones (.csv y .tex)
+2026-11-19 21:05:09 | 04_analisis | Figura guardada: figura4_mapa_correlaciones.png
+2026-11-19 21:05:09 | 04_analisis | Figura guardada: figura5_dispersion_Y_vs_explicativas.png
+2026-11-19 21:05:09 | 04_analisis | Figura guardada: figura6_correlacion_por_fondo.png
+2026-11-19 21:05:09 | 04_analisis | Tabla guardada: tabla2b_correlaciones_por_fondo (.csv y .tex)
+2026-11-19 21:05:10 | 04_analisis | Tabla guardada: tabla3_diagnosticos (.csv y .tex)
+2026-11-19 21:05:10 | 04_analisis | Tabla guardada: tabla4_modelo_principal (.csv y .tex)
+2026-11-19 21:05:10 | 04_analisis | Tabla guardada: tabla5_robustez (.csv y .tex)
+2026-11-19 21:05:10 | 04_analisis | Tabla guardada: tabla6_robustez_x1_por_tramos (.csv y .tex)
+2026-11-19 21:05:11 | 04_analisis | Figura guardada: figura7_coeficientes_robustez.png
+2026-11-19 21:05:11 | 04_analisis | RESUMEN DEL MODELO PRINCIPAL (EF + Driscoll-Kraay, ancho 4)
+2026-11-19 21:05:11 | 04_analisis | N = 2303 | unidades = 15 | R² within = 0.656
+2026-11-19 21:05:11 | 04_analisis | 
+2026-11-19 21:05:11 | 04_analisis | X1: Límite operativo             b = -0.0183  EE = 0.0119  p = 0.1249  IC95 = [-0.0417; 0.0051]
+2026-11-19 21:06:50 | 04_analisis | Inicio del análisis
+2026-11-19 21:06:50 | 04_analisis | Datos leídos: 2303 filas, 15 unidades AFP-fondo
+2026-11-19 21:06:50 | 04_analisis | Tabla guardada: tabla1_descriptivos (.csv y .tex)
+2026-11-19 21:06:50 | 04_analisis | Tabla guardada: tabla1b_descriptivos_por_fondo (.csv y .tex)
+2026-11-19 21:06:50 | 04_analisis | Figura guardada: figura1_limite_vs_exterior.png
+2026-11-19 21:06:50 | 04_analisis | Figura guardada: figura2_rentabilidad_acumulada.png
+2026-11-19 21:06:51 | 04_analisis | Figura guardada: figura3_distribucion_rentabilidad.png
+2026-11-19 21:06:51 | 04_analisis | Tabla guardada: tabla2_correlaciones (.csv y .tex)
+2026-11-19 21:06:51 | 04_analisis | Figura guardada: figura4_mapa_correlaciones.png
+2026-11-19 21:06:51 | 04_analisis | Figura guardada: figura5_dispersion_Y_vs_explicativas.png
+2026-11-19 21:06:52 | 04_analisis | Figura guardada: figura6_correlacion_por_fondo.png
+2026-11-19 21:06:52 | 04_analisis | Tabla guardada: tabla2b_correlaciones_por_fondo (.csv y .tex)
+2026-11-19 21:06:52 | 04_analisis | Tabla guardada: tabla3_diagnosticos (.csv y .tex)
+2026-11-19 21:06:52 | 04_analisis | Tabla guardada: tabla4_modelo_principal (.csv y .tex)
+2026-11-19 21:06:53 | 04_analisis | Tabla guardada: tabla5_robustez (.csv y .tex)
+2026-11-19 21:06:53 | 04_analisis | Tabla guardada: tabla6_robustez_x1_por_tramos (.csv y .tex)
+2026-11-19 21:06:53 | 04_analisis | Figura guardada: figura7_coeficientes_robustez.png
+2026-11-19 21:06:53 | 04_analisis | RESUMEN DEL MODELO PRINCIPAL (EF + Driscoll-Kraay, ancho 4)
+2026-11-19 21:06:53 | 04_analisis | N = 2303 | unidades = 15 | R² within = 0.656
+2026-11-19 21:06:53 | 04_analisis | 
+2026-11-19 21:06:53 | 04_analisis | X1: Límite operativo             b = -0.0183  EE = 0.0119  p = 0.1249  IC95 = [-0.0417; 0.0051]
+2026-11-19 21:06:53 | 04_analisis | X2: % en el exterior (t−1)       b =  0.0015  EE = 0.0065  p = 0.8176  IC95 = [-0.0113; 0.0143]
+2026-11-19 21:06:53 | 04_analisis | X3: Var. tipo de cambio          b =  0.3142  EE = 0.0700  p = 0.0000  IC95 = [0.1769; 0.4515]
+2026-11-19 21:06:53 | 04_analisis | C1: Bolsa mundial (ACWI)         b =  0.3028  EE = 0.0245  p = 0.0000  IC95 = [0.2548; 0.3508]
+2026-11-19 21:06:53 | 04_analisis | C2: Bolsa de Lima (BVL)          b =  0.1984  EE = 0.0184  p = 0.0000  IC95 = [0.1624; 0.2345]
+2026-11-19 21:06:53 | 04_analisis | 
+2026-11-19 21:06:53 | 04_analisis | CD de Pesaran p = 0.0000 | Wooldridge p = 0.0021 | ADF de X1 p = 0.0146
+2026-11-19 21:06:53 | 04_analisis | Fin del análisis
+2026-11-19 22:01:59 | 03_limpieza | Inicio de la limpieza
+2026-11-19 22:01:59 | 03_limpieza | Leído datos_crudos_web_Y_valor_cuota_2024200505K.csv: 60332 filas
+2026-11-19 22:01:59 | 03_limpieza | Y: 2325 cierres mensuales AFP-fondo; meses incompletos detectados: 3
+2026-11-19 22:01:59 | 03_limpieza | Leído datos_crudos_web_X2_cartera_exterior_2024200505K.csv: 207084 filas
+2026-11-19 22:01:59 | 03_limpieza | X2: 2325 filas AFP-fondo-mes; meses sin cartera (total = 0): 7
+2026-11-19 22:01:59 | 03_limpieza | Leído datos_crudos_web_X1_limite_operativo_2024200505K.csv: 32 filas
+2026-11-19 22:01:59 | 03_limpieza | X1: 192 meses construidos desde 32 registros de vigencia
+2026-11-19 22:01:59 | 03_limpieza | Leído datos_crudos_api_X3_tipo_cambio_2024200505K.csv: 193 filas
+2026-11-19 22:01:59 | 03_limpieza | Leído datos_crudos_api_C1_acwi_2024200505K.csv: 4046 filas
+2026-11-19 22:01:59 | 03_limpieza | Leído datos_crudos_api_C2_igbvl_2024200505K.csv: 4197 filas
+2026-11-19 22:01:59 | 03_limpieza | Validaciones OK: N=2303, excluidas=7, cambios X1=30, máx. unidades/mes=13, X2 lag2=2288, lag3=2273
+2026-11-19 22:02:00 | 03_limpieza | Guardado datos_procesados_2024200505K.csv: 2303 filas x 12 columnas
+2026-11-19 22:02:00 | 03_limpieza | SHA-256 datos_procesados_2024200505K.csv: ca00755eca116f1f75dab9c5eafdf2252085c119b2032610a02bba3aedf99d31
+2026-11-19 22:02:00 | 03_limpieza | Guardado datos_procesados_2024200505K.xlsx: 2303 filas x 12 columnas
+2026-11-19 22:02:00 | 03_limpieza | Fin de la limpieza
+2026-11-19 22:02:11 | 04_analisis | Inicio del análisis
+2026-11-19 22:02:11 | 04_analisis | Datos leídos: 2303 filas, 15 unidades AFP-fondo
+2026-11-19 22:02:12 | 04_analisis | Tabla guardada: tabla1_descriptivos (.csv y .tex)
+2026-11-19 22:02:12 | 04_analisis | Tabla guardada: tabla1b_descriptivos_por_fondo (.csv y .tex)
+2026-11-19 22:02:12 | 04_analisis | Figura guardada: figura1_limite_vs_exterior.png
+2026-11-19 22:02:13 | 04_analisis | Figura guardada: figura2_rentabilidad_acumulada.png
+2026-11-19 22:02:13 | 04_analisis | Figura guardada: figura3_distribucion_rentabilidad.png
+2026-11-19 22:02:13 | 04_analisis | Tabla guardada: tabla2_correlaciones (.csv y .tex)
+2026-11-19 22:02:13 | 04_analisis | Correlaciones descriptivas: no se reporta significancia, porque X1, X3, C1 y C2 se repiten entre fondos cada mes y las observaciones no son independientes.
+2026-11-19 22:02:14 | 04_analisis | Figura guardada: figura4_mapa_correlaciones.png
+2026-11-19 22:02:16 | 04_analisis | Figura guardada: figura5_dispersion_Y_vs_explicativas.png
+2026-11-19 22:02:17 | 04_analisis | Figura guardada: figura6_correlacion_por_fondo.png
+2026-11-19 22:02:17 | 04_analisis | Tabla guardada: tabla2b_correlaciones_por_fondo (.csv y .tex)
+2026-11-19 22:02:17 | 04_analisis | Control DK: el estimador propio reproduce a linearmodels en la muestra completa (dif. 5.8e-16)
+2026-11-19 22:02:27 | 04_analisis | Tabla guardada: tabla3_diagnosticos (.csv y .tex)
+2026-11-19 22:02:28 | 04_analisis | Tabla guardada: tabla4_modelo_principal (.csv y .tex)
+2026-11-19 22:02:30 | 04_analisis | Tabla guardada: tabla5_robustez (.csv y .tex)
+2026-11-19 22:02:30 | 04_analisis | Tabla guardada: tabla6_robustez_x1_por_tramos (.csv y .tex)
+2026-11-19 22:02:31 | 04_analisis | Figura guardada: figura7_coeficientes_robustez.png
+2026-11-19 22:02:31 | 04_analisis | RESUMEN DEL MODELO PRINCIPAL (EF + Driscoll-Kraay, ancho 4)
+2026-11-19 22:02:31 | 04_analisis | N = 2303 | unidades = 15 | R² within = 0.656
+2026-11-19 22:02:31 | 04_analisis | 
+2026-11-19 22:02:31 | 04_analisis | X1: Límite operativo             b = -0.0183  EE = 0.0119  p = 0.1249  IC95 = [-0.0417; 0.0051]
+2026-11-19 22:02:31 | 04_analisis | X2: % en el exterior (t−1)       b =  0.0015  EE = 0.0065  p = 0.8176  IC95 = [-0.0113; 0.0143]
+2026-11-19 22:02:31 | 04_analisis | X3: Var. tipo de cambio          b =  0.3142  EE = 0.0700  p = 0.0000  IC95 = [0.1769; 0.4515]
+2026-11-19 22:02:31 | 04_analisis | C1: Bolsa mundial (ACWI)         b =  0.3028  EE = 0.0245  p = 0.0000  IC95 = [0.2548; 0.3508]
+2026-11-19 22:02:31 | 04_analisis | C2: Bolsa de Lima (BVL)          b =  0.1984  EE = 0.0184  p = 0.0000  IC95 = [0.1624; 0.2345]
+2026-11-19 22:02:31 | 04_analisis | 
+2026-11-19 22:02:31 | 04_analisis | CD de Pesaran p = 0.0000 | Wooldridge p = 0.0021 | ADF de X1 p = 0.0146
+2026-11-19 22:02:31 | 04_analisis | Fin del análisis
+2026-11-19 22:02:47 | 03_limpieza | Inicio de la limpieza
+2026-11-19 22:02:47 | 03_limpieza | Leído datos_crudos_web_Y_valor_cuota_2024200505K.csv: 60332 filas
+2026-11-19 22:02:47 | 03_limpieza | Y: 2325 cierres mensuales AFP-fondo; meses incompletos detectados: 3
+2026-11-19 22:02:47 | 03_limpieza | Leído datos_crudos_web_X2_cartera_exterior_2024200505K.csv: 207084 filas
+2026-11-19 22:02:47 | 03_limpieza | X2: 2325 filas AFP-fondo-mes; meses sin cartera (total = 0): 7
+2026-11-19 22:02:47 | 03_limpieza | Leído datos_crudos_web_X1_limite_operativo_2024200505K.csv: 32 filas
+2026-11-19 22:02:47 | 03_limpieza | X1: 192 meses construidos desde 32 registros de vigencia
+2026-11-19 22:02:47 | 03_limpieza | Leído datos_crudos_api_X3_tipo_cambio_2024200505K.csv: 193 filas
+2026-11-19 22:02:47 | 03_limpieza | Leído datos_crudos_api_C1_acwi_2024200505K.csv: 4046 filas
+2026-11-19 22:02:47 | 03_limpieza | Leído datos_crudos_api_C2_igbvl_2024200505K.csv: 4197 filas
+2026-11-19 22:02:47 | 03_limpieza | Validaciones OK: N=2303, excluidas=7, cambios X1=30, máx. unidades/mes=13, X2 lag2=2288, lag3=2273
+2026-11-19 22:02:47 | 03_limpieza | Guardado datos_procesados_2024200505K.csv: 2303 filas x 12 columnas
+2026-11-19 22:02:47 | 03_limpieza | SHA-256 datos_procesados_2024200505K.csv: ca00755eca116f1f75dab9c5eafdf2252085c119b2032610a02bba3aedf99d31
+2026-11-19 22:02:48 | 03_limpieza | Guardado datos_procesados_2024200505K.xlsx: 2303 filas x 12 columnas
+2026-11-19 22:02:48 | 03_limpieza | Fin de la limpieza
+2026-11-19 22:02:51 | 04_analisis | Inicio del análisis
+2026-11-19 22:02:51 | 04_analisis | Datos leídos: 2303 filas, 15 unidades AFP-fondo
+2026-11-19 22:02:51 | 04_analisis | Tabla guardada: tabla1_descriptivos (.csv y .tex)
+2026-11-19 22:02:51 | 04_analisis | Tabla guardada: tabla1b_descriptivos_por_fondo (.csv y .tex)
+2026-11-19 22:02:52 | 04_analisis | Figura guardada: figura1_limite_vs_exterior.png
+2026-11-19 22:02:52 | 04_analisis | Figura guardada: figura2_rentabilidad_acumulada.png
+2026-11-19 22:02:53 | 04_analisis | Figura guardada: figura3_distribucion_rentabilidad.png
+2026-11-19 22:02:53 | 04_analisis | Tabla guardada: tabla2_correlaciones (.csv y .tex)
+2026-11-19 22:02:53 | 04_analisis | Correlaciones descriptivas: no se reporta significancia, porque X1, X3, C1 y C2 se repiten entre fondos cada mes y las observaciones no son independientes.
+2026-11-19 22:02:53 | 04_analisis | Figura guardada: figura4_mapa_correlaciones.png
+2026-11-19 22:02:55 | 04_analisis | Figura guardada: figura5_dispersion_Y_vs_explicativas.png
+2026-11-19 22:02:56 | 04_analisis | Figura guardada: figura6_correlacion_por_fondo.png
+2026-11-19 22:02:56 | 04_analisis | Tabla guardada: tabla2b_correlaciones_por_fondo (.csv y .tex)
+2026-11-19 22:02:57 | 04_analisis | Control DK: el estimador propio reproduce a linearmodels en la muestra completa (dif. 5.8e-16)
+2026-11-19 22:03:06 | 04_analisis | Tabla guardada: tabla3_diagnosticos (.csv y .tex)
+2026-11-19 22:03:06 | 04_analisis | Tabla guardada: tabla4_modelo_principal (.csv y .tex)
+2026-11-19 22:03:07 | 04_analisis | Tabla guardada: tabla5_robustez (.csv y .tex)
+2026-11-19 22:03:07 | 04_analisis | Tabla guardada: tabla6_robustez_x1_por_tramos (.csv y .tex)
+2026-11-19 22:03:07 | 04_analisis | Figura guardada: figura7_coeficientes_robustez.png
+2026-11-19 22:03:07 | 04_analisis | RESUMEN DEL MODELO PRINCIPAL (EF + Driscoll-Kraay, ancho 4)
+2026-11-19 22:03:07 | 04_analisis | N = 2303 | unidades = 15 | R² within = 0.656
+2026-11-19 22:03:07 | 04_analisis | 
+2026-11-19 22:03:07 | 04_analisis | X1: Límite operativo             b = -0.0183  EE = 0.0119  p = 0.1249  IC95 = [-0.0417; 0.0051]
+2026-11-19 22:03:07 | 04_analisis | X2: % en el exterior (t−1)       b =  0.0015  EE = 0.0065  p = 0.8176  IC95 = [-0.0113; 0.0143]
+2026-11-19 22:03:07 | 04_analisis | X3: Var. tipo de cambio          b =  0.3142  EE = 0.0700  p = 0.0000  IC95 = [0.1769; 0.4515]
+2026-11-19 22:03:07 | 04_analisis | C1: Bolsa mundial (ACWI)         b =  0.3028  EE = 0.0245  p = 0.0000  IC95 = [0.2548; 0.3508]
+2026-11-19 22:03:07 | 04_analisis | C2: Bolsa de Lima (BVL)          b =  0.1984  EE = 0.0184  p = 0.0000  IC95 = [0.1624; 0.2345]
+2026-11-19 22:03:07 | 04_analisis | 
+2026-11-19 22:03:07 | 04_analisis | CD de Pesaran p = 0.0000 | Wooldridge p = 0.0021 | ADF de X1 p = 0.0146
+2026-11-19 22:03:07 | 04_analisis | Fin del análisis
+2026-11-19 22:23:53 | 03_limpieza | Inicio de la limpieza
+2026-11-19 22:23:53 | 03_limpieza | Leído datos_crudos_web_Y_valor_cuota_2024200505K.csv: 60332 filas
+2026-11-19 22:23:53 | 03_limpieza | Y: 2325 cierres mensuales AFP-fondo; meses incompletos detectados: 3
+2026-11-19 22:23:53 | 03_limpieza | Leído datos_crudos_web_X2_cartera_exterior_2024200505K.csv: 207084 filas
+2026-11-19 22:23:53 | 03_limpieza | X2: 2325 filas AFP-fondo-mes; meses sin cartera (total = 0): 7
+2026-11-19 22:23:53 | 03_limpieza | Leído datos_crudos_web_X1_limite_operativo_2024200505K.csv: 32 filas
+2026-11-19 22:23:53 | 03_limpieza | X1: 192 meses construidos desde 32 registros de vigencia
+2026-11-19 22:23:53 | 03_limpieza | Leído datos_crudos_api_X3_tipo_cambio_2024200505K.csv: 193 filas
+2026-11-19 22:23:53 | 03_limpieza | Leído datos_crudos_api_C1_acwi_2024200505K.csv: 4046 filas
+2026-11-19 22:23:53 | 03_limpieza | Leído datos_crudos_api_C2_igbvl_2024200505K.csv: 4197 filas
+2026-11-19 22:23:53 | 03_limpieza | Validaciones OK: N=2303, sin mes previo=3, excluidas=7, cambios X1=30, máx. unidades/mes=13, X2 lag2=2288, lag3=2273
+2026-11-19 22:23:54 | 03_limpieza | Guardado datos_procesados_2024200505K.xlsx: 2303 filas x 12 columnas
+2026-11-19 22:23:54 | 03_limpieza | Guardado datos_procesados_2024200505K.csv: 2303 filas x 12 columnas
+2026-11-19 22:23:54 | 03_limpieza | SHA-256 datos_procesados_2024200505K.csv: ca00755eca116f1f75dab9c5eafdf2252085c119b2032610a02bba3aedf99d31
+2026-11-19 22:23:54 | 03_limpieza | Fin de la limpieza
+2026-11-19 23:48:15 | 04_analisis | Inicio del análisis
+2026-11-19 23:48:16 | 04_analisis | Datos leídos: 2303 filas, 15 unidades AFP-fondo
+2026-11-19 23:48:16 | 04_analisis | Tabla guardada: tabla1_descriptivos (.csv y .tex)
+2026-11-19 23:48:16 | 04_analisis | Tabla guardada: tabla1b_descriptivos_por_fondo (.csv y .tex)
+2026-11-19 23:48:16 | 04_analisis | Figura guardada: figura1_limite_vs_exterior.png
+2026-11-19 23:48:16 | 04_analisis | Figura guardada: figura2_rentabilidad_acumulada.png
+2026-11-19 23:48:16 | 04_analisis | Figura guardada: figura3_distribucion_rentabilidad.png
+2026-11-19 23:48:16 | 04_analisis | Tabla guardada: tabla2_correlaciones (.csv y .tex)
+2026-11-19 23:48:16 | 04_analisis | Correlaciones descriptivas: no se reporta significancia, porque X1, X3, C1 y C2 se repiten entre fondos cada mes y las observaciones no son independientes.
+2026-11-19 23:48:16 | 04_analisis | Figura guardada: figura4_mapa_correlaciones.png
+2026-11-19 23:48:17 | 04_analisis | Figura guardada: figura5_dispersion_Y_vs_explicativas.png
+2026-11-19 23:48:17 | 04_analisis | Figura guardada: figura6_correlacion_por_fondo.png
+2026-11-19 23:48:17 | 04_analisis | Tabla guardada: tabla2b_correlaciones_por_fondo (.csv y .tex)
+2026-11-19 23:48:17 | 04_analisis | Control DK: el estimador propio reproduce a linearmodels en la muestra completa (dif. 5.8e-16)
+2026-11-19 23:48:47 | 04_analisis | Tabla guardada: tabla3b_cips_sensibilidad_rezagos (.csv y .tex)
+2026-11-19 23:48:58 | 04_analisis | Tabla guardada: tabla3_diagnosticos (.csv y .tex)
+2026-11-19 23:48:58 | 04_analisis | Tabla guardada: tabla4_modelo_principal (.csv y .tex)
+2026-11-19 23:48:58 | 04_analisis | Tabla guardada: tabla5_robustez (.csv y .tex)
+2026-11-19 23:48:58 | 04_analisis | Tabla guardada: tabla6_robustez_x1_por_tramos (.csv y .tex)
+2026-11-19 23:48:59 | 04_analisis | Figura guardada: figura7_coeficientes_robustez.png
+2026-11-19 23:48:59 | 04_analisis | RESUMEN DEL MODELO PRINCIPAL (EF + Driscoll-Kraay, ancho 4)
+2026-11-19 23:48:59 | 04_analisis | N = 2303 | unidades = 15 | R² within = 0.656
+2026-11-19 23:48:59 | 04_analisis | 
+2026-11-19 23:48:59 | 04_analisis | X1: Límite operativo             b = -0.0183  EE = 0.0119  p = 0.1249  IC95 = [-0.0417; 0.0051]
+2026-11-19 23:48:59 | 04_analisis | X2: % en el exterior (t−1)       b =  0.0015  EE = 0.0065  p = 0.8176  IC95 = [-0.0113; 0.0143]
+2026-11-19 23:48:59 | 04_analisis | X3: Var. tipo de cambio          b =  0.3142  EE = 0.0700  p = 0.0000  IC95 = [0.1769; 0.4515]
+2026-11-19 23:48:59 | 04_analisis | C1: Bolsa mundial (ACWI)         b =  0.3028  EE = 0.0245  p = 0.0000  IC95 = [0.2548; 0.3508]
+2026-11-19 23:48:59 | 04_analisis | C2: Bolsa de Lima (BVL)          b =  0.1984  EE = 0.0184  p = 0.0000  IC95 = [0.1624; 0.2345]
+2026-11-19 23:48:59 | 04_analisis | 
+2026-11-19 23:48:59 | 04_analisis | CD de Pesaran p = 0.0000 | Wooldridge p = 0.0021 | ADF de X1 p = 0.0146
+2026-11-19 23:48:59 | 04_analisis | CIPS X2(t−1), rezagos por AIC: p = 0.0470 (ver sensibilidad en tabla 3b)
+2026-11-19 23:48:59 | 04_analisis | Estacionariedad de X2: NO CONCLUYENTE. CIPS rechaza H0 al 5 % con 0, 1 rezago(s) y no la rechaza con 2, 3, 4.
+2026-11-19 23:48:59 | 04_analisis | Robustez con ΔX2(t−1): b = 0.0118, p = 0.5805 (la conclusión sobre X2 no cambia si se usa la variable en diferencias).
+2026-11-19 23:48:59 | 04_analisis | Fin del análisis
+2026-11-19 23:49:15 | 04_analisis | Inicio del análisis
+2026-11-19 23:49:15 | 04_analisis | Datos leídos: 2303 filas, 15 unidades AFP-fondo
+2026-11-19 23:49:15 | 04_analisis | Tabla guardada: tabla1_descriptivos (.csv y .tex)
+2026-11-19 23:49:15 | 04_analisis | Tabla guardada: tabla1b_descriptivos_por_fondo (.csv y .tex)
+2026-11-19 23:49:16 | 04_analisis | Figura guardada: figura1_limite_vs_exterior.png
+2026-11-19 23:49:16 | 04_analisis | Figura guardada: figura2_rentabilidad_acumulada.png
+2026-11-19 23:49:16 | 04_analisis | Figura guardada: figura3_distribucion_rentabilidad.png
+2026-11-19 23:49:16 | 04_analisis | Tabla guardada: tabla2_correlaciones (.csv y .tex)
+2026-11-19 23:49:16 | 04_analisis | Correlaciones descriptivas: no se reporta significancia, porque X1, X3, C1 y C2 se repiten entre fondos cada mes y las observaciones no son independientes.
+2026-11-19 23:49:16 | 04_analisis | Figura guardada: figura4_mapa_correlaciones.png
+2026-11-19 23:49:16 | 04_analisis | Figura guardada: figura5_dispersion_Y_vs_explicativas.png
+2026-11-19 23:49:17 | 04_analisis | Figura guardada: figura6_correlacion_por_fondo.png
+2026-11-19 23:49:17 | 04_analisis | Tabla guardada: tabla2b_correlaciones_por_fondo (.csv y .tex)
+2026-11-19 23:49:17 | 04_analisis | Control DK: el estimador propio reproduce a linearmodels en la muestra completa (dif. 5.8e-16)
+2026-11-19 23:49:47 | 04_analisis | Tabla guardada: tabla3b_cips_sensibilidad_rezagos (.csv y .tex)
+2026-11-19 23:49:58 | 04_analisis | Tabla guardada: tabla3_diagnosticos (.csv y .tex)
+2026-11-19 23:49:58 | 04_analisis | Tabla guardada: tabla4_modelo_principal (.csv y .tex)
+2026-11-19 23:49:59 | 04_analisis | Tabla guardada: tabla5_robustez (.csv y .tex)
+2026-11-19 23:49:59 | 04_analisis | Tabla guardada: tabla6_robustez_x1_por_tramos (.csv y .tex)
+2026-11-19 23:49:59 | 04_analisis | Figura guardada: figura7_coeficientes_robustez.png
+2026-11-19 23:49:59 | 04_analisis | RESUMEN DEL MODELO PRINCIPAL (EF + Driscoll-Kraay, ancho 4)
+2026-11-19 23:49:59 | 04_analisis | N = 2303 | unidades = 15 | R² within = 0.656
+2026-11-19 23:49:59 | 04_analisis | 
+2026-11-19 23:49:59 | 04_analisis | X1: Límite operativo             b = -0.0183  EE = 0.0119  p = 0.1249  IC95 = [-0.0417; 0.0051]
+2026-11-19 23:49:59 | 04_analisis | X2: % en el exterior (t−1)       b =  0.0015  EE = 0.0065  p = 0.8176  IC95 = [-0.0113; 0.0143]
+2026-11-19 23:49:59 | 04_analisis | X3: Var. tipo de cambio          b =  0.3142  EE = 0.0700  p = 0.0000  IC95 = [0.1769; 0.4515]
+2026-11-19 23:49:59 | 04_analisis | C1: Bolsa mundial (ACWI)         b =  0.3028  EE = 0.0245  p = 0.0000  IC95 = [0.2548; 0.3508]
+2026-11-19 23:49:59 | 04_analisis | C2: Bolsa de Lima (BVL)          b =  0.1984  EE = 0.0184  p = 0.0000  IC95 = [0.1624; 0.2345]
+2026-11-19 23:49:59 | 04_analisis | 
+2026-11-19 23:49:59 | 04_analisis | CD de Pesaran p = 0.0000 | Wooldridge p = 0.0021 | ADF de X1 p = 0.0146
+2026-11-19 23:49:59 | 04_analisis | CIPS X2(t−1), rezagos por AIC: p = 0.0470 (ver sensibilidad en tabla 3b)
+2026-11-19 23:49:59 | 04_analisis | Estacionariedad de X2: NO CONCLUYENTE. CIPS rechaza H0 al 5 % con 0, 1 rezago(s) y no la rechaza con 2, 3, 4.
+2026-11-19 23:49:59 | 04_analisis | Robustez con ΔX2(t−1): b = 0.0118, p = 0.5805 (la conclusión sobre X2 no cambia si se usa la variable en diferencias).
+2026-11-19 23:49:59 | 04_analisis | Fin del análisis

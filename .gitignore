@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 .env
 .ipynb_checkpoints/
+# Archivos temporales de Excel (aparecen cuando un .xlsx está abierto)
+~$*

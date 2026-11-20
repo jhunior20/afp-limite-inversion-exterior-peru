@@ -644,6 +644,10 @@ def descargar_pdf(numero: str, anio: str):
         registrar(f"Circular {numero}-{anio} | sin copia en Internet Archive")
         return res
     marca, original = copia
+    # La URL oficial se toma de la ruta que registró Internet Archive, porque el nombre
+    # real cambia según el año (2009-2010: "Circular-025-2009-BCRP.pdf"; desde 2013:
+    # "circular-003-2013-bcrp.pdf"). Se normaliza a https y sin el puerto ":80".
+    res["url_oficial"] = re.sub(r"^https?://([^/:]+)(?::\d+)?", r"https://\1", original)
     # "id_" pide los bytes originales tal como se archivaron (sin la barra de Wayback)
     res["marca"] = marca
     res["url"] = URL_COPIA.format(marca=marca, original=original)

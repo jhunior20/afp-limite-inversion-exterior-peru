@@ -1,0 +1,21 @@
+\begin{tabular}{llrrl}
+\toprule
+Prueba & Aplicada a & Estadístico & p-valor & Nota \\
+\midrule
+Colinealidad (VIF) & X1: Límite operativo & 1.60 &  & VIF < 10: sin colinealidad grave \\
+Colinealidad (VIF) & X2: \% en el exterior (t−1) & 1.60 &  & VIF < 10: sin colinealidad grave \\
+Colinealidad (VIF) & X3: Var. tipo de cambio & 1.17 &  & VIF < 10: sin colinealidad grave \\
+Colinealidad (VIF) & C1: Bolsa mundial (ACWI) & 1.42 &  & VIF < 10: sin colinealidad grave \\
+Colinealidad (VIF) & C2: Bolsa de Lima (BVL) & 1.38 &  & VIF < 10: sin colinealidad grave \\
+Dependencia entre fondos (CD de Pesaran) & Residuos EF & 47.83 & 0.0000 & H0: independencia; |ρ| medio = 0.57; 96 pares \\
+Autocorrelación (Wooldridge) & Residuos en diferencias & 14.08 & 0.0021 & H0: sin AR(1); F(1,14) \\
+Raíz unitaria (CIPS de Pesaran, 2007) & Y: Rentabilidad mensual & -10.37 & 0.0000 & H0: raíz unitaria; rezagos por AIC (0-4; elegidos 0-2); subpanel balanceado 9 AFP-fondo x 192 meses; VC 5 \% = -2.38 (Monte Carlo, 2000 réplicas); sensibilidad en tabla 3b \\
+Raíz unitaria (CIPS de Pesaran, 2007) & X2: \% en el exterior (t−1) & -2.39 & 0.0470 & H0: raíz unitaria; rezagos por AIC (0-4; elegidos 0-4); subpanel balanceado 9 AFP-fondo x 192 meses; VC 5 \% = -2.38 (Monte Carlo, 2000 réplicas); sensibilidad en tabla 3b \\
+Raíz unitaria (ADF, serie común) & X1: Límite operativo & -3.31 & 0.0146 & H0: raíz unitaria \\
+Raíz unitaria (ADF, serie común) & X3: Var. tipo de cambio & -14.03 & 0.0000 & H0: raíz unitaria \\
+Raíz unitaria (ADF, serie común) & C1: Bolsa mundial (ACWI) & -15.42 & 0.0000 & H0: raíz unitaria \\
+Raíz unitaria (ADF, serie común) & C2: Bolsa de Lima (BVL) & -11.84 & 0.0000 & H0: raíz unitaria \\
+Efectos fijos conjuntos (F convencional) & α\_1 = … = α\_N & 0.42 & 0.9679 & H0: los efectos fijos de todas las unidades son iguales; supone errores independientes, por eso no se usa para elegir el modelo \\
+Efectos fijos conjuntos (Wald robusto, DK) & α\_1 = … = α\_N & 82.69 & 0.0000 & H0: los efectos fijos de todas las unidades son iguales; χ²(14); los EF se mantienen por diseño: controlan rasgos constantes de cada AFP-fondo \\
+\bottomrule
+\end{tabular}
