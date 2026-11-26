@@ -8,12 +8,18 @@
 # Análisis del panel mensual AFP x fondo (ene-2010 a dic-2025, N = 2 303):
 #   1) estadística descriptiva   2) figuras   3) correlaciones
 #   4) diagnósticos              5) modelo de efectos fijos (Driscoll-Kraay)
-#   6) pruebas de robustez       7) exportación de tablas (.csv y .tex) y figuras
-# Solo LEE datos_procesados/; todo lo que genera va a salidas/.
+#   6) pruebas de robustez       7) tablas de métodos y anexo (variables, cronología,
+#      operacionalización, cobertura, datos y código, correspondencia de archivos)
+# Lee datos_procesados/ (base, diccionario y registro de exclusiones) y, solo para X1
+# (cronología y sensibilidad de fechas), el crudo de X1 en datos_crudos/. No modifica ninguno.
+# Todo lo que genera va a salidas/. Las figuras no llevan títulos generales ni notas:
+# el número, el título y la nota de cada tabla y figura van en el artículo (APA 7).
 # Los resultados se interpretan como asociaciones, no como efectos causales.
 # =============================================================================
 
 import datetime as dt
+import hashlib
+import platform
 import warnings
 from pathlib import Path
 
@@ -33,23 +39,66 @@ from linearmodels.panel import PanelOLS, PooledOLS
 # Aviso informativo de statsmodels sobre el formato futuro de adfuller (no afecta resultados)
 warnings.filterwarnings("ignore", message="adfuller currently returns")
 
+# --- Meses en español (para etiquetas y nombres de especificaciones) -------------
+MESES_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic"]
+
+
+def mes_es(periodo) -> str:
+    """'2022-04' o Period('2022-04') -> 'abr-2022'."""
+    p = pd.Period(periodo, freq="M")
+    return f"{MESES_ES[p.month - 1]}-{p.year}"
+
+
 # --- Parámetros congelados ----------------------------------------------------
 CODIGO = "2024200505K"
-FECHA_INICIO = "2009-12-01"
+FECHA_INICIO = "2009-12-01"             # dic-2009: mes base (índice de la figura 2 = 100)
 FECHA_CORTE = "2025-12-31"
 PERIODO_INICIO = "2010-01"
 PERIODO_FIN = "2025-12"
 CORTE_LIMITE_FIJO = "2018-09"          # desde aquí el límite queda en 50 %
 COVID = ("2020-01", "2021-12")          # ventana de retiros de fondos (robustez)
 AFP_COMPLETAS = ["Integra", "Prima", "Profuturo"]
+AFP_SALIDA = "Horizonte"                # sale del mercado en 2013 (robustez sin Horizonte)
 ANCHO_BANDA = 4                         # Newey-West: floor(4*(T/100)^(2/9)), T = 192
 ANCHOS_SENSIBILIDAD = [6, 8]
 CIPS_PMAX = 4                           # rezago máximo de la CADF; el rezago de cada unidad se elige por AIC
 CIPS_REPLICAS = 2000                    # réplicas Monte Carlo para valores críticos de CIPS
-SEMILLA = 75                            # semilla fija (simulación CIPS y desplazamiento visual de X1)
+SEMILLA = 505                           # semilla fija (simulación CIPS y desplazamiento visual de X1)
+# Meses en que el X2 del sistema (montos SBS) difiere del BCRP (PN01198MM) en más de 0.5 p.p.
+# Con rezago de un mes, afectan al X2(t-1) del mes siguiente: esos meses se excluyen SOLO en
+# una estimación de sensibilidad (la base y sus rezagos no se recalculan).
+MESES_DISCREPANCIA_X2 = ["2022-03", "2022-11"]
+MESES_AFECTADOS_X2 = [str(pd.Period(m, freq="M") + 1) for m in MESES_DISCREPANCIA_X2]
 NOTA_CORR = ("Correlaciones descriptivas: no se reporta significancia, porque X1, X3, C1 y C2 "
              "se repiten entre fondos cada mes y las observaciones no son independientes.")
+NOTA_ASTERISCOS = "* p < .10, ** p < .05, *** p < .01 (calculados con los p-valores sin redondear)"
 N_ESPERADO = 2303
+
+# Nombres de las especificaciones de robustez (se usan en la tabla 5, la 5a y la figura 7)
+ESP_PRINCIPAL = "Principal: EF + DK"
+ESP_COVID = "Sin 2020-2021 (retiros)"
+ESP_SIN_HOR = f"Sin {AFP_SALIDA}"
+ESP_BAL = "Solo 3 AFP completas (balanceado)"
+ESP_DISC = "Sin " + " ni ".join(mes_es(m) for m in MESES_AFECTADOS_X2)
+ESP_FECHAS = "X1 con vigencia aproximada al mes siguiente"
+# Robustez con las 4 AFP que operan al cierre de la muestra: panel balanceado desde el primer mes
+# en que sus 12 unidades AFP-fondo tienen datos (el fondo 3 de Habitat entra en oct-2013)
+AFP_VIGENTES = ["Habitat", "Integra", "Prima", "Profuturo"]
+INICIO_4AFP = "2013-10"
+ESP_4AFP = f"{len(AFP_VIGENTES)} AFP vigentes desde {mes_es(INICIO_4AFP)} (balanceado)"
+ESP_SUB1 = "Ene-2010 a ago-2018 (con X1)"
+ESP_SUB2 = "Set-2018 a dic-2025 (sin X1)"
+ESP_DX2 = "X2 en primeras diferencias: ΔX2(t−1)"
+# Selección para la tabla 5a (cuerpo del artículo); la tabla 5 completa va al anexo
+SELECCION_5A = [ESP_PRINCIPAL, ESP_COVID, ESP_SIN_HOR, ESP_BAL, ESP_4AFP, ESP_DISC, ESP_FECHAS, ESP_SUB1,
+                ESP_SUB2, ESP_DX2]
+
+# Datos de documentación para la tabla del anexo "Datos, código y verificación" (anexo_datos_codigo).
+# Endpoints y fechas copiados de 01/02 y del README; el SHA-256 y el tamaño de la base se calculan aquí.
+REPOSITORIO = "https://github.com/jhunior20/afp-limite-inversion-exterior-peru"
+API_BCRP = "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/"
+FECHA_EXTRACCION_API_SBS = "2026-11-05"
+FECHA_EXTRACCION_CIRCULARES = "2026-11-19"
 
 # --- Rutas relativas (con respaldo para Spyder) ---------------------------------
 try:
@@ -57,13 +106,17 @@ try:
 except NameError:
     RAIZ = Path.cwd().parent if Path.cwd().name == "codigo" else Path.cwd()
 ARCHIVO_DATOS = RAIZ / "datos_procesados" / f"datos_procesados_{CODIGO}.csv"
+ARCHIVO_DICC = RAIZ / "datos_procesados" / "diccionario_variables.csv"
+ARCHIVO_EXCL = RAIZ / "datos_procesados" / "registro_exclusiones.csv"
+# Insumo adicional declarado (solo lectura): fechas de vigencia de X1 para la tabla A1
+ARCHIVO_X1_CRUDO = RAIZ / "datos_crudos" / f"datos_crudos_web_X1_limite_operativo_{CODIGO}.csv"
 DIR_SAL = RAIZ / "salidas"
 ARCHIVO_LOG = RAIZ / "log_ejecucion.txt"
 
 # --- Nombres y estilo -------------------------------------------------------------
 VARS_X = ["X1_limite", "X2_pct_ext_lag1", "X3_var_tc", "C1_rent_acwi", "C2_rent_igbvl"]
 ETIQ = {
-    "Y_rentab": "Y: Rentabilidad mensual",
+    "Y_rentab": "Y: Rentabilidad log. mensual del valor cuota",
     "X1_limite": "X1: Límite operativo",
     "X2_pct_ext": "X2: % en el exterior (t)",
     "X2_pct_ext_lag1": "X2: % en el exterior (t−1)",
@@ -73,6 +126,7 @@ ETIQ = {
 }
 ETIQ_CORTA = {"Y_rentab": "Y", "X1_limite": "X1", "X2_pct_ext_lag1": "X2(t−1)",
               "X3_var_tc": "X3", "C1_rent_acwi": "C1", "C2_rent_igbvl": "C2"}
+EJE_Y = "Rentabilidad log. mensual (%)"
 
 # Paleta validada (CVD y visión normal) para 3 series; tinta y superficie neutras
 COLOR_FONDO = {1: "#2a78d6", 2: "#eb6834", 3: "#1baf7a"}
@@ -105,13 +159,34 @@ def log(mensaje: str) -> None:
 
 
 def estrellas(p: float) -> str:
+    """Asteriscos con el p-valor SIN redondear (ver NOTA_ASTERISCOS)."""
     return "***" if p < 0.01 else "**" if p < 0.05 else "*" if p < 0.10 else ""
+
+
+def sin_cero(x: float, dec: int = 3) -> str:
+    """APA 7: sin cero inicial en valores que no pueden superar 1 (p, r, R²). Solo presentación."""
+    s = f"{x:.{dec}f}"
+    return s.replace("0.", ".", 1) if s.startswith(("0.", "-0.")) else s
+
+
+def fmt_p(p: float) -> str:
+    """p-valor en formato APA: '< .001' o tres decimales sin cero inicial."""
+    if pd.isna(p):
+        return ""
+    return "< .001" if p < 0.001 else sin_cero(p, 3)
+
+
+def p_txt(p: float) -> str:
+    """'p < .001' o 'p = .047' (para el resumen en texto)."""
+    return "p < .001" if p < 0.001 else f"p = {sin_cero(p, 3)}"
 
 
 def a_latex(df: pd.DataFrame, ruta: Path, alinear: str = None) -> None:
     """Escribe una tabla tabular con booktabs (sin depender de jinja2)."""
     alinear = alinear or "l" + "r" * (df.shape[1] - 1)
-    esc = lambda s: str(s).replace("%", r"\%").replace("_", r"\_").replace("&", r"\&")
+    esc = lambda s: (str(s).replace("{", r"\{").replace("}", r"\}")
+                     .replace("%", r"\%").replace("_", r"\_").replace("&", r"\&")
+                     .replace("<", "$<$").replace(">", "$>$"))
     filas = [r"\begin{tabular}{" + alinear + "}", r"\toprule",
              " & ".join(esc(c) for c in df.columns) + r" \\", r"\midrule"]
     filas += [" & ".join(esc(v) for v in fila) + r" \\" for fila in df.astype(str).values]
@@ -165,6 +240,8 @@ def tabla_descriptivos(df: pd.DataFrame) -> None:
 
 
 # --- 2) Figuras descriptivas ----------------------------------------------------------
+# Sin títulos generales, notas metodológicas ni comentarios dentro de las imágenes; se
+# conservan ejes, unidades, fechas, escalas, leyendas y etiquetas necesarias.
 def eje_fechas(ax) -> None:
     ax.xaxis.set_major_locator(mdates.YearLocator(2))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
@@ -172,40 +249,52 @@ def eje_fechas(ax) -> None:
 
 
 def figura_limite_vs_exterior(df: pd.DataFrame) -> None:
-    fig, ax = plt.subplots(figsize=(6.5, 3.4))
+    """Figura 1, en un solo eje (%): límite operativo X1 (uno solo para todo el sistema) y % de la
+    cartera invertido en el exterior por tipo de fondo, PROMEDIO SIMPLE entre las AFP disponibles
+    cada mes. Las líneas de color no son AFP. Es descriptiva: no evalúa cumplimiento del límite."""
+    fig, ax = plt.subplots(figsize=(6.5, 4.0))
     lim = df.drop_duplicates("fecha").sort_values("fecha")
-    ax.step(lim["fecha"], lim["X1_limite"], where="post", color=TINTA, lw=2, zorder=4,
+    ax.step(lim["fecha"], lim["X1_limite"], where="post", color=TINTA, lw=2.2, zorder=4,
             label="Límite operativo (X1)")
     for f in [1, 2, 3]:
-        s = df[df["fondo"] == f].groupby("fecha")["X2_pct_ext"].mean()
-        ax.plot(s.index, s.values, color=COLOR_FONDO[f], lw=1.6, label=NOMBRE_FONDO[f])
-    ax.axvline(pd.Timestamp(CORTE_LIMITE_FIJO + "-01"), color=TINTA_3, lw=0.8)
-    ax.text(pd.Timestamp("2018-11-01"), 8, "Desde set-2018:\nlímite fijo en 50 %",
-            fontsize=7.5, color=TINTA_2, va="bottom")
+        s_f = df[df["fondo"] == f].groupby("fecha")["X2_pct_ext"].mean()   # promedio simple entre AFP
+        ax.plot(s_f.index, s_f.values, color=COLOR_FONDO[f], lw=1.6,
+                label=f"{NOMBRE_FONDO[f]}: promedio entre AFP")
     ax.set_ylabel("% de la cartera")
     ax.set_ylim(0, 75)
     eje_fechas(ax)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=4, fontsize=7.5,
-              handlelength=1.6, columnspacing=1.2)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.09), ncol=2, fontsize=7.5,
+              handlelength=1.8, columnspacing=1.4)
+    fig.tight_layout()
     guardar_figura(fig, "figura1_limite_vs_exterior")
 
 
-def figura_rentabilidad_acumulada(df: pd.DataFrame) -> None:
+def figura_rentabilidad_acumulada(df: pd.DataFrame) -> dict:
+    """Figura 2. Índice sintético por tipo de fondo, base dic-2009 = 100.
+    Cada mes se promedia (promedio simple) la rentabilidad logarítmica de las AFP disponibles
+    y se acumula desde ene-2010:  I(dic-2009) = 100;  I(t) = 100 * exp(suma de los promedios
+    de ene-2010 a t / 100). La composición de AFP cambia (sale Horizonte, entra Habitat).
+    No es una rentabilidad oficial del sistema. Devuelve el valor final de cada índice."""
     fig, ax = plt.subplots(figsize=(6.5, 3.2))
+    base = pd.Timestamp(FECHA_INICIO)
+    meses = list(pd.period_range(PERIODO_INICIO, PERIODO_FIN, freq="M").astype(str))
+    finales = {}
     for f in [1, 2, 3]:
-        r = df[df["fondo"] == f].groupby("fecha")["Y_rentab"].mean()
-        indice = 100 * np.exp(r.cumsum() / 100)
+        r = df[df["fondo"] == f].groupby("fecha")["Y_rentab"].mean().sort_index()
+        assert list(r.index.to_period("M").astype(str)) == meses, "El índice requiere todos los meses"
+        indice = pd.concat([pd.Series([100.0], index=[base]), 100 * np.exp(r.cumsum() / 100)])
+        assert indice.index[0] == base and indice.iloc[0] == 100.0     # punto base explícito
+        finales[f] = float(indice.iloc[-1])
         ax.plot(indice.index, indice.values, color=COLOR_FONDO[f], lw=1.8, label=NOMBRE_FONDO[f])
         ax.annotate(f"Fondo {f}: {indice.iloc[-1]:.0f}", xy=(indice.index[-1], indice.iloc[-1]),
                     xytext=(6, 0), textcoords="offset points", va="center", fontsize=8, color=TINTA_2)
     ax.axhline(100, color=TINTA_3, lw=0.8)
-    ax.annotate("COVID-19 (mar-2020)", xy=(pd.Timestamp("2020-03-01"), 148),
-                xytext=(pd.Timestamp("2021-03-01"), 120), fontsize=7.5, color=TINTA_2,
-                arrowprops=dict(arrowstyle="-", color=TINTA_3, lw=0.8))
-    ax.set_ylabel("Índice (ene-2010 = 100)")
+    ax.set_ylabel("Índice sintético (dic-2009 = 100)")
     eje_fechas(ax)
+    ax.set_xlim(pd.Timestamp("2009-10-01"), pd.Timestamp("2026-06-01"))
     ax.legend(loc="upper left")
     guardar_figura(fig, "figura2_rentabilidad_acumulada")
+    return finales
 
 
 def figura_distribucion(df: pd.DataFrame) -> None:
@@ -228,7 +317,7 @@ def figura_distribucion(df: pd.DataFrame) -> None:
                 f"DE = {np.std(datos[i], ddof=1):.2f}", va="center", fontsize=8, color=TINTA_2)
     ax.set_yticks([1, 2, 3], [NOMBRE_FONDO[f] for f in [1, 2, 3]])
     ax.axvline(0, color=TINTA_3, lw=0.8)
-    ax.set_xlabel("Rentabilidad mensual (%)  ·  ◆ = media")
+    ax.set_xlabel(f"{EJE_Y}  ·  ◆ = media")
     ax.set_xlim(-17, 15.5)
     ax.grid(axis="y", visible=False)
     guardar_figura(fig, "figura3_distribucion_rentabilidad")
@@ -243,7 +332,7 @@ def correlaciones(df: pd.DataFrame) -> pd.DataFrame:
     for i, a in enumerate(vars_):
         fila = [ETIQ[a]]
         for j in range(n):
-            fila.append("1" if i == j else ("" if j > i else f"{r[i, j]:.3f}"))
+            fila.append("1" if i == j else ("" if j > i else sin_cero(r[i, j], 3)))
         filas.append(fila)
     guardar_tabla(pd.DataFrame(filas, columns=["Variable"] + [ETIQ_CORTA[v] for v in vars_]),
                   "tabla2_correlaciones")
@@ -258,7 +347,7 @@ def correlaciones(df: pd.DataFrame) -> pd.DataFrame:
         for j in range(n - 1):
             if j <= i:
                 v = sub_r[i, j]
-                ax.text(j, i, f"{v:.2f}", ha="center", va="center",
+                ax.text(j, i, sin_cero(v, 2), ha="center", va="center",
                         fontsize=8.5, color="#ffffff" if abs(v) > 0.55 else TINTA)
     nombres = [ETIQ_CORTA[v] for v in vars_]
     ax.set_xticks(range(n - 1), nombres[:-1]); ax.set_yticks(range(n - 1), nombres[1:])
@@ -268,14 +357,13 @@ def correlaciones(df: pd.DataFrame) -> pd.DataFrame:
     cb = fig.colorbar(im, ax=ax, fraction=0.04, pad=0.03)
     cb.outline.set_visible(False); cb.ax.tick_params(labelsize=7.5)
     cb.set_label("Correlación de Pearson", fontsize=8, color=TINTA_2)
-    fig.text(0.02, 0.0, "Correlaciones descriptivas (sin pruebas de significancia) · N = 2 303 observaciones AFP-fondo-mes",
-             fontsize=7, color=TINTA_2, va="top")
     guardar_figura(fig, "figura4_mapa_correlaciones")
     return pd.DataFrame(r, index=vars_, columns=vars_)
 
 
 def figura_dispersion(df: pd.DataFrame) -> None:
-    """Y frente a cada explicativa: puntos por tipo de fondo + recta MCO simple (descriptiva, sin IC)."""
+    """Y frente a cada explicativa: puntos por tipo de fondo + recta MCO simple (descriptiva, sin IC).
+    X1 se desplaza levemente en horizontal solo para visualizar (se explica en la nota del artículo)."""
     rng = np.random.default_rng(SEMILLA)       # semilla fija: solo para el desplazamiento visual de X1
     fig, ejes = plt.subplots(2, 3, figsize=(7.0, 4.8), sharey=True)
     for ax, v in zip(ejes.flat, VARS_X):
@@ -289,11 +377,11 @@ def figura_dispersion(df: pd.DataFrame) -> None:
         xs = np.linspace(x.min(), x.max(), 100)
         ax.plot(xs, inter + pend * xs, color=TINTA, lw=1.6)
         r = np.corrcoef(x, df["Y_rentab"])[0, 1]
-        ax.text(0.03, 0.96, f"r = {r:.2f}", transform=ax.transAxes, va="top",
+        ax.text(0.03, 0.96, f"r = {sin_cero(r, 2)}", transform=ax.transAxes, va="top",
                 fontsize=8, color=TINTA, bbox=dict(boxstyle="round,pad=0.25", fc=SUPERFICIE, ec="none", alpha=0.85))
         ax.set_title(ETIQ[v], loc="left")
         ax.set_xlabel("%")
-    ejes.flat[0].set_ylabel("Rentabilidad mensual (%)"); ejes.flat[3].set_ylabel("Rentabilidad mensual (%)")
+    ejes.flat[0].set_ylabel(EJE_Y); ejes.flat[3].set_ylabel(EJE_Y)
     leyenda = ejes.flat[5]
     leyenda.axis("off")
     manejadores, nombres = ejes.flat[0].get_legend_handles_labels()
@@ -301,8 +389,6 @@ def figura_dispersion(df: pd.DataFrame) -> None:
                          title_fontsize=8, alignment="left")
     for h in leg.legend_handles:
         h.set_alpha(1)
-    leyenda.text(0.02, 0.02, "Línea: ajuste MCO simple (descriptivo,\nsin inferencia)\nX1 con leve desplazamiento\nhorizontal solo para visualizar",
-                 fontsize=7, color=TINTA_2, transform=leyenda.transAxes)
     fig.tight_layout()
     guardar_figura(fig, "figura5_dispersion_Y_vs_explicativas")
 
@@ -322,7 +408,7 @@ def figura_correlacion_por_fondo(df: pd.DataFrame) -> pd.DataFrame:
             fila = t[(t.variable == v) & (t.fondo == f)].iloc[0]
             yv = k + (f - 2) * (alto + 0.03)
             ax.barh(yv, fila.r, height=alto, color=COLOR_FONDO[f], label=NOMBRE_FONDO[f] if k == 0 else None)
-            ax.text(fila.r + (0.015 if fila.r >= 0 else -0.015), yv, f"{fila.r:.2f}",
+            ax.text(fila.r + (0.015 if fila.r >= 0 else -0.015), yv, sin_cero(fila.r, 2),
                     va="center", ha="left" if fila.r >= 0 else "right", fontsize=7, color=TINTA_2)
     ax.set_yticks(range(len(VARS_X)), [ETIQ[v] for v in VARS_X])
     ax.invert_yaxis()
@@ -335,7 +421,8 @@ def figura_correlacion_por_fondo(df: pd.DataFrame) -> pd.DataFrame:
     t["variable"] = t["variable"].map(ETIQ)
     t["fondo"] = t["fondo"].map(NOMBRE_FONDO)
     t = t.rename(columns={"variable": "Variable", "fondo": "Fondo", "r": "r (descriptiva)"})
-    guardar_tabla(t.assign(**{"r (descriptiva)": t["r (descriptiva)"].round(3)}), "tabla2b_correlaciones_por_fondo")
+    guardar_tabla(t.assign(**{"r (descriptiva)": t["r (descriptiva)"].map(lambda x: sin_cero(x, 3))}),
+                  "tabla2b_correlaciones_por_fondo")
     return t
 
 
@@ -440,83 +527,115 @@ def subpanel_balanceado(df: pd.DataFrame, var: str) -> np.ndarray:
     return sub.values
 
 
+_CACHE_CIPS = {}   # cada prueba se simula una sola vez por corrida (misma semilla => mismo resultado)
+
+
 def prueba_cips(df: pd.DataFrame, var: str, p="aic", factor=False):
     """CIPS sobre el subpanel balanceado (3 AFP completas, 9 unidades x 192 meses).
     p-valor y valor crítico al 5 % por Monte Carlo bajo H0 con el MISMO procedimiento de
     rezagos (semilla fija = reproducible)."""
-    Y = subpanel_balanceado(df, var)
-    est, usados = _cips(Y, p)
-    T, N = Y.shape
-    sim = _simular_cips(p, T, N, factor, np.random.default_rng(SEMILLA))
-    return est, float((sim <= est).mean()), float(np.quantile(sim, 0.05)), usados, N, T
+    clave = (var, str(p), factor)
+    if clave not in _CACHE_CIPS:
+        Y = subpanel_balanceado(df, var)
+        est, usados = _cips(Y, p)
+        T, N = Y.shape
+        sim = _simular_cips(p, T, N, factor, np.random.default_rng(SEMILLA))
+        _CACHE_CIPS[clave] = (est, float((sim <= est).mean()), float(np.quantile(sim, 0.05)), usados, N, T)
+    return _CACHE_CIPS[clave]
 
 
 def tabla_sensibilidad_cips(df: pd.DataFrame) -> pd.DataFrame:
-    """CIPS con rezagos fijos 0..PMAX y por AIC; valores críticos con y sin factor común."""
-    filas = []
+    """Tabla 3b: CIPS con rezagos fijos 0..PMAX y por AIC; valores críticos con y sin factor común.
+    Devuelve los p-valores numéricos (sin redondear) para las decisiones."""
+    filas, num = [], []
     for p in list(range(CIPS_PMAX + 1)) + ["aic"]:
-        fila = ["AIC (por unidad)" if p == "aic" else str(p)]
-        for v in ["Y_rentab", "X2_pct_ext_lag1"]:
-            est, pv, vc, usados, *_ = prueba_cips(df, v, p)
-            fila += [f"{est:.2f}", f"{pv:.3f}"]
-            if p == "aic":
-                fila[0] += f" [Y: {min(usados)}-{max(usados)}]" if v == "Y_rentab" else ""
-                rez_x2 = usados
+        ey, py, _, uy, *_ = prueba_cips(df, "Y_rentab", p)
+        ex, px, vc, ux, *_ = prueba_cips(df, "X2_pct_ext_lag1", p)
         vc_f = prueba_cips(df, "X2_pct_ext_lag1", p, factor=True)[2]
-        fila += [f"{vc:.2f}", f"{vc_f:.2f}"]
-        filas.append(fila)
+        etiqueta = (f"AIC por unidad [Y: {min(uy)}-{max(uy)}; X2: {min(ux)}-{max(ux)}]"
+                    if p == "aic" else str(p))
+        filas.append([etiqueta, f"{ey:.2f}", fmt_p(py), f"{ex:.2f}", fmt_p(px), f"{vc:.2f}", f"{vc_f:.2f}"])
+        num.append({"rezagos": str(p), "p_y": py, "p_x2": px})
     t = pd.DataFrame(filas, columns=["Rezagos CADF", "CIPS Y", "p Y", "CIPS X2(t−1)", "p X2(t−1)",
                                      "VC 5 % (sin factor)", "VC 5 % (con factor común)"])
-    t.loc[t["Rezagos CADF"].str.startswith("AIC"), "Rezagos CADF"] += f" [X2: {min(rez_x2)}-{max(rez_x2)}]"
     guardar_tabla(t, "tabla3b_cips_sensibilidad_rezagos", alinear="lrrrrrr")
-    return t
+    return pd.DataFrame(num)
+
+
+def decision(p: float) -> str:
+    return "Se rechaza H0" if p < 0.05 else "No se rechaza H0"
+
+
+def decision_cips(sens: pd.DataFrame, col: str) -> str:
+    """Si la decisión al 5 % cambia según el rezago (0..PMAX o AIC), el resultado es no concluyente."""
+    decisiones = set(sens[col].map(decision))
+    return decisiones.pop() if len(decisiones) == 1 else "No concluyente: depende del rezago (tabla 3b)"
 
 
 def diagnosticos(df: pd.DataFrame) -> dict:
-    filas = []
+    filas = []      # [prueba, aplicada a, estadístico, p, nota] con valores SIN redondear
     X = sm.add_constant(df[VARS_X])
-    for k, v in enumerate(VARS_X, start=1):
-        filas.append(["Colinealidad (VIF)", ETIQ[v], f"{variance_inflation_factor(X.values, k):.2f}",
-                      "", "VIF < 10: sin colinealidad grave"])
+    vif = {v: variance_inflation_factor(X.values, k) for k, v in enumerate(VARS_X, start=1)}
+    for v, val in vif.items():
+        filas.append(["Colinealidad (VIF)", ETIQ[v], val, np.nan, "Referencia: VIF < 10"])
 
     cd, p_cd, rho_m, pares = prueba_cd_pesaran(residuos_ef(df))
-    filas.append(["Dependencia entre fondos (CD de Pesaran)", "Residuos EF", f"{cd:.2f}", f"{p_cd:.4f}",
-                  f"H0: independencia; |ρ| medio = {rho_m:.2f}; {pares} pares"])
+    filas.append(["Dependencia transversal (CD de Pesaran)", "Residuos EF", cd, p_cd,
+                  f"H0: independencia; |ρ| medio = {sin_cero(rho_m, 2)}; {pares} pares"])
 
     F, p_w, b_w, gl = prueba_wooldridge(df)
-    filas.append(["Autocorrelación (Wooldridge)", "Residuos en diferencias", f"{F:.2f}", f"{p_w:.4f}",
-                  f"H0: sin AR(1); F(1,{gl})"])
+    filas.append(["Autocorrelación (Wooldridge)", "Residuos en diferencias", F, p_w,
+                  f"H0: sin AR(1); F(1, {gl})"])
 
     sens = tabla_sensibilidad_cips(df)
+    cips = {}
     for v in ["Y_rentab", "X2_pct_ext_lag1"]:
         est, p_c, vc5, usados, n_u, t_u = prueba_cips(df, v, "aic")
-        filas.append(["Raíz unitaria (CIPS de Pesaran, 2007)", ETIQ[v], f"{est:.2f}", f"{p_c:.4f}",
+        cips[v] = (est, p_c)
+        filas.append(["Raíz unitaria (CIPS)", ETIQ[v], est, p_c,
                       f"H0: raíz unitaria; rezagos por AIC (0-{CIPS_PMAX}; elegidos {min(usados)}-{max(usados)}); "
-                      f"subpanel balanceado {n_u} AFP-fondo x {t_u} meses; VC 5 % = {vc5:.2f} "
-                      f"(Monte Carlo, {CIPS_REPLICAS} réplicas); sensibilidad en tabla 3b"])
+                      f"VC 5 % = {vc5:.2f}"])
     comunes = df.drop_duplicates("fecha").sort_values("fecha")
+    adf = {}
     for v in ["X1_limite", "X3_var_tc", "C1_rent_acwi", "C2_rent_igbvl"]:
         est, p_a = adfuller(comunes[v].values, regression="c", autolag="AIC")[:2]
-        filas.append(["Raíz unitaria (ADF, serie común)", ETIQ[v], f"{est:.2f}", f"{p_a:.4f}",
-                      "H0: raíz unitaria"])
+        adf[v] = (est, p_a)
+        filas.append(["Raíz unitaria (ADF, serie común)", ETIQ[v], est, p_a, "H0: raíz unitaria"])
 
     d = df.set_index(["unidad", "fecha"])
     res = PanelOLS(d["Y_rentab"], d[VARS_X], entity_effects=True).fit()
-    filas.append(["Efectos fijos conjuntos (F convencional)", "α_1 = … = α_N", f"{res.f_pooled.stat:.2f}",
-                  f"{res.f_pooled.pval:.4f}", "H0: los efectos fijos de todas las unidades son iguales; "
-                  "supone errores independientes, por eso no se usa para elegir el modelo"])
+    filas.append(["Efectos fijos (F convencional)", "Efectos fijos AFP-fondo", res.f_pooled.stat,
+                  res.f_pooled.pval, "H0: α_1 = … = α_N; supone errores independientes"])
     w, p_w2, gl_w = wald_efectos_fijos(df)
-    filas.append(["Efectos fijos conjuntos (Wald robusto, DK)", "α_1 = … = α_N", f"{w:.2f}", f"{p_w2:.4f}",
-                  f"H0: los efectos fijos de todas las unidades son iguales; χ²({gl_w}); "
-                  "los EF se mantienen por diseño: controlan rasgos constantes de cada AFP-fondo"])
+    filas.append(["Efectos fijos (Wald robusto)", "Efectos fijos AFP-fondo", w, p_w2,
+                  f"H0: α_1 = … = α_N; χ²({gl_w}); DK, ancho de banda {ANCHO_BANDA}"])
 
-    t = pd.DataFrame(filas, columns=["Prueba", "Aplicada a", "Estadístico", "p-valor", "Nota"])
-    guardar_tabla(t, "tabla3_diagnosticos", alinear="llrrl")
-    fila_adf = (t["Aplicada a"] == ETIQ["X1_limite"]) & t["Prueba"].str.startswith("Raíz unitaria")
-    adf_x1 = float(t.loc[fila_adf, "p-valor"].iloc[0])
-    fila_cips = (t["Aplicada a"] == ETIQ["X2_pct_ext_lag1"]) & t["Prueba"].str.startswith("Raíz unitaria (CIPS")
-    cips_x2 = float(t.loc[fila_cips, "p-valor"].iloc[0])
-    return {"cd_p": p_cd, "wool_p": p_w, "adf_x1_p": adf_x1, "cips_x2_p": cips_x2, "cips_sens": sens}
+    t = pd.DataFrame(filas, columns=["Prueba", "Aplicada a", "Estadístico", "p", "Nota"])
+    salida = t.assign(Estadístico=t["Estadístico"].map(lambda x: f"{x:.2f}"), p=t["p"].map(fmt_p))
+    guardar_tabla(salida, "tabla3_diagnosticos", alinear="llrrl")
+
+    # Tabla 3a (cuerpo del artículo): SELECCIÓN de los resultados calculados arriba (sin transcribir)
+    v_max = max(vif, key=vif.get)
+    dec_y, dec_x2 = decision_cips(sens, "p_y"), decision_cips(sens, "p_x2")
+    resumen = [
+        ["Colinealidad (VIF máximo)", ETIQ[v_max], "VIF < 10", vif[v_max], np.nan,
+         "Sin colinealidad grave" if vif[v_max] < 10 else "Colinealidad alta"],
+        ["CD de Pesaran", "Residuos EF", "Independencia transversal", cd, p_cd, decision(p_cd)],
+        ["Wooldridge", "Residuos en diferencias", "Sin autocorrelación de primer orden", F, p_w, decision(p_w)],
+        ["CIPS (rezagos por AIC)", ETIQ["Y_rentab"], "Raíz unitaria", *cips["Y_rentab"], dec_y],
+        ["CIPS (rezagos por AIC)", ETIQ["X2_pct_ext_lag1"], "Raíz unitaria", *cips["X2_pct_ext_lag1"], dec_x2],
+        ["ADF", ETIQ["X1_limite"], "Raíz unitaria", *adf["X1_limite"], decision(adf["X1_limite"][1])],
+        ["Wald robusto (DK)", "Efectos fijos AFP-fondo", "α_1 = … = α_N", w, p_w2, decision(p_w2)],
+    ]
+    t3a = pd.DataFrame(resumen, columns=["Prueba", "Aplicada a", "H0 o criterio", "Estadístico", "p",
+                                         "Decisión al 5 %"])
+    t3a = t3a.assign(Estadístico=t3a["Estadístico"].map(lambda x: f"{x:.2f}"), p=t3a["p"].map(fmt_p))
+    guardar_tabla(t3a, "tabla3a_diagnosticos_resumen", alinear="lllrrl")
+
+    return {"cd_p": p_cd, "rho_m": rho_m, "wool_p": p_w, "adf_x1_p": adf["X1_limite"][1],
+            "cips_y_p": cips["Y_rentab"][1], "cips_x2_p": cips["X2_pct_ext_lag1"][1],
+            "dec_y": dec_y, "dec_x2": dec_x2, "cips_sens": sens, "wald": (w, p_w2, gl_w),
+            "vif_max": (v_max, vif[v_max])}
 
 
 # --- 5) y 6) Modelos -------------------------------------------------------------------
@@ -624,54 +743,111 @@ def tabla_principal(df: pd.DataFrame):
         filas += [fila_b, fila_se]
     filas.append(["Observaciones"] + [f"{int(r.nobs)}" for r in modelos.values()])
     filas.append(["Unidades AFP-fondo"] + [f"{int(r.entity_info['total'])}" for r in modelos.values()])
-    filas.append(["R² (within para EF)"] + [f"{(r.rsquared if i == 0 else r.rsquared_within):.3f}"
+    filas.append(["R² (within para EF)"] + [sin_cero(r.rsquared if i == 0 else r.rsquared_within, 3)
                                              for i, r in enumerate(modelos.values())])
     filas.append(["Efectos fijos AFP-fondo", "No", "Sí", "Sí"])
-    filas.append(["Errores estándar", f"Driscoll-Kraay ({ANCHO_BANDA})", "Clásicos", f"Driscoll-Kraay ({ANCHO_BANDA})"])
+    dk = f"Driscoll-Kraay (ancho de banda {ANCHO_BANDA})"
+    filas.append(["Errores estándar", dk, "Clásicos", dk])
     t = pd.DataFrame(filas, columns=["Variable"] + list(modelos.keys()))
     guardar_tabla(t, "tabla4_modelo_principal", alinear="lrrr")
     return modelos["(3) Efectos fijos (DK) — principal"]
 
 
 def robustez(df: pd.DataFrame, principal):
-    especs = []
-    especs.append(("Principal: EF + DK (4)", principal, len(df)))
+    especs = []      # (nombre, resultado, N, ancho de banda DK)
+    especs.append((ESP_PRINCIPAL, principal, len(df), ANCHO_BANDA))
     sin_covid = df[(df["periodo"] < COVID[0]) | (df["periodo"] > COVID[1])]
-    especs.append(("Sin 2020-2021 (retiros; DK con salto temporal)", estimar(sin_covid, VARS_X), len(sin_covid)))
+    especs.append((ESP_COVID, estimar(sin_covid, VARS_X), len(sin_covid), ANCHO_BANDA))
     for f in [1, 2, 3]:
         g = df[df["fondo"] == f]
-        especs.append((f"Solo {NOMBRE_FONDO[f]}", estimar(g, VARS_X, entidad="afp"), len(g)))
+        especs.append((f"Solo {NOMBRE_FONDO[f]}", estimar(g, VARS_X, entidad="afp"), len(g), ANCHO_BANDA))
+
+    # Sin Horizonte: N calculado y comprobado (no se escribe a mano)
+    es_hor = df["afp"] == AFP_SALIDA
+    sin_hor = df[~es_hor]
+    assert es_hor.any() and len(sin_hor) == len(df) - int(es_hor.sum())
+    assert sin_hor["unidad"].nunique() == df["unidad"].nunique() - df.loc[es_hor, "unidad"].nunique()
+    log(f"Robustez {ESP_SIN_HOR}: N = {len(sin_hor)} ({int(es_hor.sum())} filas de {AFP_SALIDA} fuera; "
+        f"{sin_hor['unidad'].nunique()} unidades)")
+    especs.append((ESP_SIN_HOR, estimar(sin_hor, VARS_X), len(sin_hor), ANCHO_BANDA))
+
     comp = df[df["afp"].isin(AFP_COMPLETAS)]
-    especs.append(("Solo 3 AFP completas (balanceado)", estimar(comp, VARS_X), len(comp)))
+    assert comp.groupby("unidad").size().nunique() == 1, "El subpanel de 3 AFP debe estar balanceado"
+    especs.append((ESP_BAL, estimar(comp, VARS_X), len(comp), ANCHO_BANDA))
+
+    # 4 AFP vigentes desde INICIO_4AFP. Se filtra la base completa: sus rezagos de X2 vienen del 03,
+    # calculados antes de cualquier recorte, y NO se recalculan dentro de la muestra recortada
+    # (así el primer mes no pierde su X2 rezagado).
+    vig = df[df["afp"].isin(AFP_VIGENTES) & (df["periodo"] >= INICIO_4AFP)]
+    n_unid_esp = len(AFP_VIGENTES) * 3
+    n_meses_esp = len(pd.period_range(INICIO_4AFP, PERIODO_FIN, freq="M"))
+    meses_unidad = vig.groupby("unidad")["periodo"].nunique()
+    assert vig["unidad"].nunique() == n_unid_esp, \
+        f"{ESP_4AFP}: {vig['unidad'].nunique()} unidades, se esperaban {n_unid_esp}"
+    assert (meses_unidad == n_meses_esp).all(), \
+        f"{ESP_4AFP}: unidades sin los {n_meses_esp} meses: {meses_unidad[meses_unidad != n_meses_esp].to_dict()}"
+    assert len(vig) == n_unid_esp * n_meses_esp, \
+        f"{ESP_4AFP}: {len(vig)} filas, se esperaban {n_unid_esp * n_meses_esp}"
+    assert not vig[["Y_rentab"] + VARS_X].isna().any().any(), f"{ESP_4AFP}: hay valores vacíos"
+    log(f"Robustez {ESP_4AFP}: {vig['unidad'].nunique()} unidades x {n_meses_esp} meses = {len(vig)} filas "
+        f"({mes_es(vig['periodo'].min())} a {mes_es(vig['periodo'].max())}); X1 toma "
+        f"{vig['X1_limite'].nunique()} valores distintos")
+    especs.append((ESP_4AFP, estimar(vig, VARS_X), len(vig), ANCHO_BANDA))
+
+    # Sin los meses cuyo X2(t-1) proviene de los meses con discrepancia > 0.5 p.p. frente al BCRP.
+    # Solo se excluyen filas: la base y sus rezagos no se recalculan. El DK respeta el hueco del calendario.
+    for m in MESES_AFECTADOS_X2:
+        assert (df["periodo"] == m).any(), f"{m} no está en la base"
+    sin_disc = df[~df["periodo"].isin(MESES_AFECTADOS_X2)]
+    log(f"Robustez {ESP_DISC}: N = {len(sin_disc)} ({len(df) - len(sin_disc)} filas fuera; X2(t−1) "
+        f"de {', '.join(mes_es(m) for m in MESES_DISCREPANCIA_X2)})")
+    especs.append((ESP_DISC, estimar(sin_disc, VARS_X), len(sin_disc), ANCHO_BANDA))
+
+    # Sensibilidad a las fechas de vigencia aproximadas: X1 recalculado desde el crudo suponiendo
+    # que esas circulares rigen desde el mes siguiente a su emisión (la base no se modifica)
+    d = df.copy()
+    d["X1_limite"], meses_cambian = x1_vigencia_desplazada(df)
+    log(f"Robustez {ESP_FECHAS}: X1 cambia en {len(meses_cambian)} meses ({', '.join(mes_es(m) for m in meses_cambian)})")
+    especs.append((ESP_FECHAS, estimar(d, VARS_X), len(d), ANCHO_BANDA))
+
     sub1 = df[df["periodo"] < CORTE_LIMITE_FIJO]
-    especs.append(("Ene-2010 a ago-2018 (con X1)", estimar(sub1, VARS_X), len(sub1)))
+    especs.append((ESP_SUB1, estimar(sub1, VARS_X), len(sub1), ANCHO_BANDA))
     sub2 = df[df["periodo"] >= CORTE_LIMITE_FIJO]
     xs2 = [v for v in VARS_X if v != "X1_limite"]
-    especs.append(("Set-2018 a dic-2025 (sin X1: constante)", estimar(sub2, xs2), len(sub2)))
+    especs.append((ESP_SUB2, estimar(sub2, xs2), len(sub2), ANCHO_BANDA))
     # Rezagos de 2 y 3 meses: vienen de la base procesada, construidos ANTES de las exclusiones
     for k in [2, 3]:
         d = df.copy(); d["X2_pct_ext_lag1"] = df[f"X2_pct_ext_lag{k}"]; d = d.dropna(subset=["X2_pct_ext_lag1"])
-        especs.append((f"X2 con rezago de {k} meses", estimar(d, VARS_X), len(d)))
+        especs.append((f"X2 con rezago de {k} meses", estimar(d, VARS_X), len(d), ANCHO_BANDA))
     d = df.copy()
     d["X2_pct_ext_lag1"] = df["X2_pct_ext_lag1"] - df["X2_pct_ext_lag2"]     # ΔX2(t-1) = X2(t-1) - X2(t-2)
     d = d.dropna(subset=["X2_pct_ext_lag1"])
-    especs.append(("X2 en primeras diferencias: ΔX2(t−1)", estimar(d, VARS_X), len(d)))
+    especs.append((ESP_DX2, estimar(d, VARS_X), len(d), ANCHO_BANDA))
     for b in ANCHOS_SENSIBILIDAD:
-        especs.append((f"Ancho de banda DK = {b}", estimar(df, VARS_X, banda=b), len(df)))
+        especs.append((f"Ancho de banda DK = {b}", estimar(df, VARS_X, banda=b), len(df), b))
 
     filas, coefs = [], []
-    for nombre, res, n in especs:
-        fila = [nombre, n]
+    for nombre, res, n, banda in especs:
+        fila = [nombre, n, banda]
         for v in VARS_X:
             c = celda(res, v)
             fila.append(f"{c[0]} {c[1]}".strip())
-            coefs.append([nombre, v, c[2], c[3], c[4], c[5]])
+            coefs.append([nombre, n, banda, v, c[2], c[3], c[4], c[5]])
         filas.append(fila)
-    t = pd.DataFrame(filas, columns=["Especificación", "N"] + [ETIQ_CORTA[v] for v in VARS_X])
+    t = pd.DataFrame(filas, columns=["Especificación", "N", "Ancho de banda DK"] + [ETIQ_CORTA[v] for v in VARS_X])
     t["X2(t−k)"] = t.pop("X2(t−1)")
-    t = t[["Especificación", "N", "X1", "X2(t−k)", "X3", "C1", "C2"]]
-    guardar_tabla(t, "tabla5_robustez", alinear="lrrrrrr")
-    return pd.DataFrame(coefs, columns=["especificacion", "variable", "coef", "p", "ic_inf", "ic_sup"])
+    t = t[["Especificación", "N", "Ancho de banda DK", "X1", "X2(t−k)", "X3", "C1", "C2"]]
+    guardar_tabla(t, "tabla5_robustez", alinear="lrrrrrrr")
+
+    # Tabla 5a (cuerpo): selección de filas ya calculadas; todas usan el ancho de banda principal
+    faltan = set(SELECCION_5A) - set(t["Especificación"])
+    assert not faltan, f"Especificaciones no encontradas para la tabla 5a: {faltan}"
+    t5a = t.set_index("Especificación").loc[SELECCION_5A].reset_index()
+    assert (t5a["Ancho de banda DK"] == ANCHO_BANDA).all()
+    guardar_tabla(t5a[["Especificación", "N", "X1", "X2(t−k)", "X3"]], "tabla5a_robustez_seleccion",
+                  alinear="lrrrr")
+    return pd.DataFrame(coefs, columns=["especificacion", "n", "banda", "variable", "coef", "p",
+                                        "ic_inf", "ic_sup"])
 
 
 def robustez_tramos_x1(df: pd.DataFrame) -> None:
@@ -685,7 +861,7 @@ def robustez_tramos_x1(df: pd.DataFrame) -> None:
     nombres = {"X1_30_40": "Límite >30 % y ≤40 %", "X1_40_50": "Límite >40 % y <50 %", "X1_50": "Límite = 50 %"}
     filas = [[nombres.get(v, ETIQ.get(v, v))] + list(celda(res, v)[:2]) for v in xs]
     filas.append(["Observaciones", f"{int(res.nobs)}", ""])
-    t = pd.DataFrame(filas, columns=["Variable", "Coeficiente", "EE (DK)"])
+    t = pd.DataFrame(filas, columns=["Variable", "Coeficiente", f"EE (DK, ancho de banda {ANCHO_BANDA})"])
     guardar_tabla(t, "tabla6_robustez_x1_por_tramos", alinear="lrr")
 
 
@@ -693,12 +869,13 @@ def figura_coeficientes(coefs: pd.DataFrame) -> None:
     """Coeficientes e IC 95 % de X1, X2 y X3 en todas las especificaciones."""
     vars_fig = ["X1_limite", "X2_pct_ext_lag1", "X3_var_tc"]
     especs = list(dict.fromkeys(coefs["especificacion"]))
-    fig, ejes = plt.subplots(1, 3, figsize=(7.2, 4.6), sharey=True)
+    fig, ejes = plt.subplots(1, 3, figsize=(7.2, 5.4), sharey=True)
     for ax, v in zip(ejes, vars_fig):
         sub = coefs[coefs["variable"] == v].set_index("especificacion").reindex(especs)
         for k, (nombre, f) in enumerate(sub.iterrows()):
             if pd.isna(f["coef"]):
-                ax.text(0, k, "no estimable", ha="center", va="center", fontsize=7, color=TINTA_3)
+                ax.text(0, k, "no estimable", ha="center", va="center", fontsize=7, color=TINTA_3,
+                        bbox=dict(boxstyle="round,pad=0.2", fc=SUPERFICIE, ec="none"), zorder=6)
                 continue
             principal = k == 0
             col = COLOR_FONDO[1] if principal else TINTA_2
@@ -706,13 +883,269 @@ def figura_coeficientes(coefs: pd.DataFrame) -> None:
             ax.plot(f["coef"], k, "o", ms=6 if principal else 5, color=col,
                     markeredgecolor=SUPERFICIE, markeredgewidth=1.5, zorder=5)
         ax.axvline(0, color=TINTA_3, lw=0.9)
-        ax.set_title("X2: % en el exterior (rezagado)" if v == "X2_pct_ext_lag1" else ETIQ[v], loc="left")
+        titulo = {"X1_limite": "X1: Límite operativo", "X2_pct_ext_lag1": "X2: % exterior (t−k)",
+                  "X3_var_tc": "X3: Var. tipo de cambio"}[v]
+        ax.set_title(titulo, loc="left", fontsize=8.5)
         ax.grid(axis="y", visible=False)
         ax.set_xlabel("Coeficiente (IC 95 %)")
     ejes[0].set_yticks(range(len(especs)), especs, fontsize=7.5)
     ejes[0].invert_yaxis()
     fig.tight_layout()
     guardar_figura(fig, "figura7_coeficientes_robustez")
+
+
+# --- 7) Tablas de anexo ---------------------------------------------------------------
+def estado_vigencia(tipo: str) -> str:
+    tipo = str(tipo).strip().lower()
+    if tipo.startswith("cronograma"):
+        return "Explícita en la circular (cronograma)"
+    if "aproximada" in tipo:
+        return "Aproximada: fecha de emisión de la circular"
+    raise ValueError(f"tipo_vigencia no previsto en el crudo de X1: {tipo}")
+
+
+def x1_mensual(c: pd.DataFrame) -> pd.Series:
+    """Regla del 03: en cada mes rige el último registro con fecha de vigencia <= fin de mes."""
+    c = c.sort_values("fecha_vigencia", kind="stable")
+    meses = pd.period_range(PERIODO_INICIO, PERIODO_FIN, freq="M")
+    cal = pd.DataFrame({"periodo": meses, "fecha_cierre": meses.to_timestamp(how="end").normalize()})
+    asign = pd.merge_asof(cal, c[["fecha_vigencia", "porcentaje"]], left_on="fecha_cierre",
+                          right_on="fecha_vigencia", direction="backward")
+    return asign.assign(periodo=asign["periodo"].astype(str)).set_index("periodo")["porcentaje"]
+
+
+def x1_vigencia_desplazada(df: pd.DataFrame):
+    """X1 alternativo para la sensibilidad de fechas. SOLO los registros con fecha de vigencia
+    aproximada (fecha de emisión) pasan al primer día del mes siguiente; las vigencias explícitas
+    de los cronogramas no cambian. El crudo se lee y no se modifica; la base tampoco.
+    Devuelve la serie alineada con df y la lista de meses en que X1 cambia."""
+    crudo = pd.read_csv(ARCHIVO_X1_CRUDO, dtype=str, encoding="utf-8-sig")     # solo lectura
+    c = crudo.copy()
+    c["fecha_vigencia"] = pd.to_datetime(c["fecha_vigencia"])
+    c["porcentaje"] = pd.to_numeric(c["porcentaje"])
+    base = df.drop_duplicates("periodo").set_index("periodo")["X1_limite"].sort_index()
+
+    # 1) Sin desplazar, el crudo debe reproducir exactamente el X1 de la base
+    assert np.allclose(x1_mensual(c).reindex(base.index).values, base.values), \
+        "El crudo de X1 sin desplazar no reproduce el X1 de la base"
+
+    # 2) Desplazar solo las vigencias aproximadas
+    aprox = c["tipo_vigencia"].map(estado_vigencia).str.startswith("Aproximada")
+    assert aprox.any(), "No hay registros con fecha de vigencia aproximada"
+    alt = c.copy()
+    alt.loc[aprox, "fecha_vigencia"] = (alt.loc[aprox, "fecha_vigencia"].dt.to_period("M") + 1).dt.to_timestamp()
+    assert alt.loc[~aprox, "fecha_vigencia"].equals(c.loc[~aprox, "fecha_vigencia"]), \
+        "Se modificó una vigencia explícita"
+    assert (alt.loc[aprox, "fecha_vigencia"].dt.day == 1).all(), "Una vigencia desplazada no cae en día 1"
+    assert (alt.loc[aprox, "fecha_vigencia"] > c.loc[aprox, "fecha_vigencia"]).all()
+
+    serie = x1_mensual(alt)
+    cambian = [p for p in base.index if not np.isclose(serie[p], base[p])]
+    assert cambian, "La sensibilidad de fechas no cambia ningún mes"
+    log(f"Sensibilidad de fechas de X1: {int(aprox.sum())} registros aproximados desplazados al día 1 del "
+        f"mes siguiente; {int((~aprox).sum())} vigencias explícitas sin cambio; crudo y base sin modificar")
+    return df["periodo"].map(serie).values, cambian
+
+
+def tabla_cronologia_limite(df: pd.DataFrame) -> None:
+    """Tabla A1: un registro por FECHA DE VIGENCIA (una circular puede fijar varios cambios).
+    Lee el crudo de X1 sin modificarlo, aplica la misma regla del 03 (registro vigente al cierre
+    de cada mes) y comprueba que reproduce el X1 de la base."""
+    crudo = pd.read_csv(ARCHIVO_X1_CRUDO, dtype=str, encoding="utf-8-sig")
+    c = crudo.copy()
+    c["fecha_vigencia"] = pd.to_datetime(c["fecha_vigencia"])
+    c["porcentaje"] = pd.to_numeric(c["porcentaje"])
+    c = c.sort_values("fecha_vigencia", kind="stable").reset_index(drop=True)
+    c["registro"] = np.arange(len(c))
+
+    meses = pd.period_range(PERIODO_INICIO, PERIODO_FIN, freq="M")
+    cal = pd.DataFrame({"periodo": meses, "fecha_cierre": meses.to_timestamp(how="end").normalize()})
+    asign = pd.merge_asof(cal, c[["fecha_vigencia", "porcentaje", "registro"]],
+                          left_on="fecha_cierre", right_on="fecha_vigencia", direction="backward")
+    asign["periodo"] = asign["periodo"].astype(str)
+    base = df.drop_duplicates("periodo").set_index("periodo")["X1_limite"].sort_index()
+    reconstruido = asign.set_index("periodo")["porcentaje"].reindex(base.index)
+    assert np.allclose(reconstruido.values, base.values), "El crudo de X1 no reproduce el X1 de la base"
+    rige = asign.groupby("registro")["periodo"].agg(["min", "max"])
+
+    filas = []
+    for r in c.itertuples():
+        if r.registro in rige.index:
+            ini, fin = rige.loc[r.registro, "min"], rige.loc[r.registro, "max"]
+            periodo_rige = mes_es(ini) if ini == fin else f"{mes_es(ini)} a {mes_es(fin)}"
+        else:
+            periodo_rige = ("Antes de la muestra" if r.fecha_vigencia < cal["fecha_cierre"].iloc[0]
+                            else "No rige al cierre de ningún mes")
+        filas.append([r.registro + 1, f"N.° {r.circular}-BCRP", r.fecha_circular,
+                      r.fecha_vigencia.strftime("%Y-%m-%d"), f"{r.porcentaje:g}", periodo_rige,
+                      estado_vigencia(r.tipo_vigencia), "BCRP (copia del Internet Archive)",
+                      str(r.sha256_pdf)[:12]])
+    t = pd.DataFrame(filas, columns=["N.º", "Circular", "Fecha de emisión", "Vigencia usada", "Límite (%)",
+                                     "Rige al cierre de", "Estado de la fecha de vigencia", "Fuente",
+                                     "SHA-256 del PDF (inicio)"])
+    log(f"Cronología de X1: {len(t)} registros de vigencia de {c['circular'].nunique()} circulares; "
+        f"reproduce el X1 de la base en los {len(base)} meses")
+    guardar_tabla(t, "tablaA1_cronologia_limite", alinear="rllllllll")
+
+
+SIMBOLO = {"Y_rentab": "Y", "X1_limite": "X1", "X2_pct_ext": "X2(t)", "X2_pct_ext_lag1": "X2(t−1)",
+           "X2_pct_ext_lag2": "X2(t−2)", "X2_pct_ext_lag3": "X2(t−3)", "X3_var_tc": "X3",
+           "C1_rent_acwi": "C1", "C2_rent_igbvl": "C2"}
+
+
+def tabla_operacionalizacion() -> None:
+    """Tabla A2: operacionalización generada desde el diccionario (sin las llaves del panel)."""
+    d = pd.read_csv(ARCHIVO_DICC, dtype=str, encoding="utf-8-sig").fillna("")
+    d = d[d["rol"] != "Llave"]
+    faltan = set(["Y_rentab"] + VARS_X) - set(d["variable"])
+    assert not faltan, f"Variables del modelo ausentes en el diccionario: {faltan}"
+    assert set(d["variable"]) <= set(SIMBOLO), f"Variable sin símbolo: {set(d['variable']) - set(SIMBOLO)}"
+    t = pd.DataFrame({"Símbolo": d["variable"].map(SIMBOLO), "Variable en la base": d["variable"],
+                      "Rol": d["rol"], "Definición": d["definicion"], "Indicador (fórmula)": d["formula"],
+                      "Unidad": d["unidad"], "Frecuencia": d["frecuencia"], "Fuente": d["fuente"],
+                      "Vía": d["via"]})
+    guardar_tabla(t, "tablaA2_operacionalizacion", alinear="lllllllll")
+
+
+def tabla_cobertura(df: pd.DataFrame) -> None:
+    """Tabla A3: cobertura por AFP-fondo desde la base y el registro de exclusiones."""
+    excl = pd.read_csv(ARCHIVO_EXCL, dtype=str, encoding="utf-8-sig")
+    excl["fondo"] = excl["fondo"].astype(int)
+    unidades = set(zip(df["afp"], df["fondo"]))
+    assert set(zip(excl["afp"], excl["fondo"])) <= unidades, "Exclusión de una unidad que no está en la base"
+    n_meses = len(pd.period_range(PERIODO_INICIO, PERIODO_FIN, freq="M"))
+    filas = []
+    for (afp, fondo), g in df.groupby(["afp", "fondo"], sort=False):
+        per = pd.PeriodIndex(g["periodo"], freq="M")
+        assert len(per) == (per.max() - per.min()).n + 1, f"{afp} F{fondo}: meses faltantes en su cobertura"
+        e = excl[(excl["afp"] == afp) & (excl["fondo"] == fondo)].sort_values("periodo")
+        detalle = "; ".join(f"{mes_es(r.periodo)}: {r.motivo.split(':')[0]}" for r in e.itertuples())
+        balanceado = afp in AFP_COMPLETAS
+        if balanceado:
+            assert len(g) == n_meses, f"{afp} F{fondo} no cubre los {n_meses} meses"
+        filas.append([afp, fondo, mes_es(per.min()), mes_es(per.max()), len(g), len(e), detalle or "—",
+                      "Sí" if balanceado else "No"])
+    t = pd.DataFrame(filas, columns=["AFP", "Fondo", "Primer mes", "Último mes", "Observaciones",
+                                     "Filas no incluidas", "Detalle de filas no incluidas", "Panel balanceado"])
+    assert t["Observaciones"].sum() == len(df) == N_ESPERADO
+    n10a = int(excl["paso"].str.startswith("Paso 10a").sum())
+    n10b = int(excl["paso"].str.startswith("Paso 10b").sum())
+    assert n10a + n10b == len(excl)
+    bal = t[t["Panel balanceado"] == "Sí"]
+    per_df = pd.PeriodIndex(df["periodo"], freq="M")
+    totales = pd.DataFrame([
+        ["Total panel principal", "", mes_es(per_df.min()), mes_es(per_df.max()), int(t["Observaciones"].sum()),
+         len(excl), f"{n10a} sin mes previo (paso 10a) y {n10b} exclusiones (paso 10b)", ""],
+        ["Subtotal panel balanceado", "", mes_es(per_df.min()), mes_es(per_df.max()),
+         int(bal["Observaciones"].sum()), int(bal["Filas no incluidas"].sum()), ", ".join(AFP_COMPLETAS), "Sí"],
+    ], columns=t.columns)
+    t = pd.concat([t, totales], ignore_index=True)
+    log(f"Cobertura: {len(df)} observaciones en {len(filas)} unidades; balanceado = {int(bal['Observaciones'].sum())}")
+    guardar_tabla(t, "tablaA3_cobertura_panel", alinear="lrllrrll")
+
+
+# Rol de cada variable en el artículo. El código comprueba que sea coherente con el rol del
+# diccionario; ninguna variable explicativa se presenta como exógena.
+ROL_METODOS = {
+    "Y_rentab": ("Dependiente", "Dependiente"),
+    "X1_limite": ("Explicativa principal", "Explicativa de interés"),
+    "X2_pct_ext_lag1": ("Explicativa", "Explicativa, potencialmente endógena"),
+    "X3_var_tc": ("Explicativa", "Explicativa"),
+    "C1_rent_acwi": ("Control", "Control"),
+    "C2_rent_igbvl": ("Control", "Control"),
+}
+
+
+def tabla_variables_metodos() -> None:
+    """Tabla resumida para Métodos (Variable, Rol, Definición), generada desde el diccionario
+    (la misma fuente de la tabla A2 de operacionalización)."""
+    d = pd.read_csv(ARCHIVO_DICC, dtype=str, encoding="utf-8-sig").fillna("").set_index("variable")
+    filas = []
+    for v in ["Y_rentab"] + VARS_X:
+        rol_dicc, rol_art = ROL_METODOS[v]
+        assert d.loc[v, "rol"] == rol_dicc, f"{v}: rol en el diccionario = {d.loc[v, 'rol']}, se esperaba {rol_dicc}"
+        filas.append([ETIQ[v], rol_art, d.loc[v, "definicion"]])
+    t = pd.DataFrame(filas, columns=["Variable", "Rol", "Definición"])
+    guardar_tabla(t, "tabla_metodos_variables", alinear="lll")
+
+
+def tabla_datos_codigo() -> None:
+    """Tabla del anexo: repositorio, código, endpoints, ventana, fechas, base y SHA-256 (calculado)."""
+    base = pd.read_csv(ARCHIVO_DATOS)
+    sha = hashlib.sha256(ARCHIVO_DATOS.read_bytes()).hexdigest()
+    filas = [
+        ["Repositorio", REPOSITORIO],
+        ["Código", "codigo/01_extraccion_api.py, 02_scraping_web.py, 03_limpieza_datos.py y 04_analisis.py, "
+                   "ejecutados en ese orden"],
+        ["Entorno", f"Python {platform.python_version()}; versiones de las librerías en requirements.txt"],
+        ["X3 (API BCRPData)", f"{API_BCRP}PN01216PM/json/2009-12/2025-12"],
+        ["C2 (API BCRPData)", f"{API_BCRP}PD38026MD/json/2009-12-01/2025-12-31"],
+        ["C1 (yfinance)", 'yf.download("ACWI", start="2009-12-01", end="2026-01-01", interval="1d", '
+                          'auto_adjust=True)'],
+        ["Y y X2, 2015-2025 (SBS)", "https://intranet2.sbs.gob.pe/estadistica/financiera/{AÑO}/{Mes}/"
+                                    "FP-1359-{mm}{AÑO}.XLS y FP-1356-{mm}{AÑO}.XLS"],
+        ["Y y X2, 2009-2014 (SBS)", "https://intranet2.sbs.gob.pe/estadistica/spp/{AÑO}/{Mes}/FP-1231-{mm}{AÑO}.ZIP"],
+        ["X1 (Internet Archive)", "Índice https://web.archive.org/cdx/search/cdx y descarga desde "
+                                  "https://web.archive.org/web/{marca}id_/{URL oficial}"],
+        ["Contraste de X2 (API BCRPData)", f"{API_BCRP}PN01198MM/json/2009-12/2025-12"],
+        ["Ventana y fecha de corte", f"FECHA_INICIO = {FECHA_INICIO}; FECHA_CORTE = {FECHA_CORTE} "
+                                     f"({mes_es(pd.Period(FECHA_INICIO[:7], freq='M'))} solo como mes base)"],
+        ["Fechas de extracción", f"API y SBS: {FECHA_EXTRACCION_API_SBS}; circulares y PN01198MM: "
+                                 f"{FECHA_EXTRACCION_CIRCULARES}"],
+        ["Base procesada", f"datos_procesados/{ARCHIVO_DATOS.name} ({len(base)} filas x {base.shape[1]} columnas)"],
+        ["SHA-256 de la base", sha],
+        ["Diccionario", "datos_procesados/diccionario_variables.csv (también .xlsx y .md)"],
+        ["Copias de las circulares", f"datos_crudos/datos_crudos_bcrp_circulares_{CODIGO}.csv (URL oficial, URL "
+                                     "de la copia, fecha de captura y SHA-256 de cada PDF)"],
+        ["Verificaciones", "docs/verificacion/ y datos_procesados/registro_exclusiones.csv"],
+        ["Semilla", f"{SEMILLA} (CIPS con {CIPS_REPLICAS} réplicas; desplazamiento visual de puntos de X1)"],
+    ]
+    log(f"SHA-256 de la base procesada: {sha}")
+    guardar_tabla(pd.DataFrame(filas, columns=["Elemento", "Detalle"]), "anexo_datos_codigo", alinear="ll")
+
+
+# Correspondencia entre el artículo y salidas/. Si cambia la numeración del artículo, se edita aquí.
+CORRESPONDENCIA = [
+    ("Tabla 1", "Variables del modelo", "tabla_metodos_variables"),
+    ("Figura 1", "Límite operativo y % en el exterior por tipo de fondo", "figura1_limite_vs_exterior.png"),
+    ("Figura 2", "Índice sintético de rentabilidad acumulada", "figura2_rentabilidad_acumulada.png"),
+    ("Tabla 2", "Estadísticos descriptivos", "tabla1_descriptivos"),
+    ("Figura 3", "Distribución de la rentabilidad por tipo de fondo", "figura3_distribucion_rentabilidad.png"),
+    ("Figura 4", "Rentabilidad frente a cada variable explicativa", "figura5_dispersion_Y_vs_explicativas.png"),
+    ("Tabla 3", "Pruebas de diagnóstico", "tabla3a_diagnosticos_resumen"),
+    ("Tabla 4", "Modelo principal y especificaciones de referencia", "tabla4_modelo_principal"),
+    ("Figura 5", "Coeficientes de las especificaciones de robustez", "figura7_coeficientes_robustez.png"),
+    ("Tabla A1", "Datos, código y verificación", "anexo_datos_codigo"),
+    ("Tabla A2", "Operacionalización de las variables", "tablaA2_operacionalizacion"),
+    ("Tabla A3", "Cronología del límite operativo", "tablaA1_cronologia_limite"),
+    ("Tabla A4", "Correspondencia entre el artículo y los archivos", "anexo_correspondencia_archivos"),
+    ("Citada en el texto", "Matriz de correlaciones", "tabla2_correlaciones"),
+    ("Citada en el texto", "Prueba CIPS con distintos rezagos", "tabla3b_cips_sensibilidad_rezagos"),
+    ("Citada en el texto", "Todas las especificaciones de robustez", "tabla5_robustez"),
+    ("Citada en el texto", "Límite por tramos", "tabla6_robustez_x1_por_tramos"),
+    ("Solo repositorio", "Descriptivos por fondo", "tabla1b_descriptivos_por_fondo"),
+    ("Solo repositorio", "Correlaciones por fondo", "tabla2b_correlaciones_por_fondo"),
+    ("Solo repositorio", "Diagnósticos completos", "tabla3_diagnosticos"),
+    ("Solo repositorio", "Selección de robustez", "tabla5a_robustez_seleccion"),
+    ("Solo repositorio", "Cobertura del panel", "tablaA3_cobertura_panel"),
+    ("Solo repositorio", "Mapa de correlaciones", "figura4_mapa_correlaciones.png"),
+    ("Solo repositorio", "Correlaciones por fondo (figura)", "figura6_correlacion_por_fondo.png"),
+    ("Solo repositorio", "Resumen de resultados", "resumen_resultados.txt"),
+]
+
+
+def tabla_correspondencia() -> None:
+    """Tabla del anexo que relaciona cada tabla y figura del artículo con su archivo.
+    Comprueba que cada archivo exista (salvo esta misma tabla y el resumen, que se escriben después)."""
+    filas = []
+    for elemento, contenido, archivo in CORRESPONDENCIA:
+        nombre = archivo if "." in archivo else f"{archivo}.csv y .tex"
+        if archivo not in ("anexo_correspondencia_archivos", "resumen_resultados.txt"):
+            ruta = DIR_SAL / (archivo if "." in archivo else f"{archivo}.csv")
+            assert ruta.exists(), f"Falta {ruta.name} para la correspondencia"
+        filas.append([elemento, contenido, nombre])
+    guardar_tabla(pd.DataFrame(filas, columns=["Elemento del artículo", "Contenido", "Archivo en salidas/"]),
+                  "anexo_correspondencia_archivos", alinear="lll")
 
 
 # --- Proceso principal ---------------------------------------------------------------
@@ -723,7 +1156,7 @@ def main() -> None:
 
     tabla_descriptivos(df)
     figura_limite_vs_exterior(df)
-    figura_rentabilidad_acumulada(df)
+    indice_final = figura_rentabilidad_acumulada(df)
     figura_distribucion(df)
     correlaciones(df)
     figura_dispersion(df)
@@ -736,28 +1169,60 @@ def main() -> None:
     robustez_tramos_x1(df)
     figura_coeficientes(coefs)
 
-    # Resumen en texto para redactar los resultados
-    lineas = ["RESUMEN DEL MODELO PRINCIPAL (EF + Driscoll-Kraay, ancho 4)",
+    tabla_cronologia_limite(df)
+    tabla_operacionalizacion()
+    tabla_cobertura(df)
+    tabla_variables_metodos()
+    tabla_datos_codigo()
+    tabla_correspondencia()
+
+    # Resumen en texto para redactar los resultados (todas las cifras salen de lo calculado arriba)
+    lineas = [f"RESUMEN DEL MODELO PRINCIPAL (EF + Driscoll-Kraay, ancho de banda {ANCHO_BANDA})",
               f"N = {int(principal.nobs)} | unidades = {int(principal.entity_info['total'])} | "
-              f"R² within = {principal.rsquared_within:.3f}", ""]
+              f"R² within = {sin_cero(principal.rsquared_within, 3)}", ""]
     for v in VARS_X:
         b, se, p = principal.params[v], principal.std_errors[v], principal.pvalues[v]
         ci = principal.conf_int().loc[v]
-        lineas.append(f"{ETIQ[v]:32s} b = {b: .4f}  EE = {se:.4f}  p = {p:.4f}  "
+        lineas.append(f"{ETIQ[v]:32s} b = {b: .4f}  EE = {se:.4f}  {p_txt(p):10s}  "
                       f"IC95 = [{ci['lower']:.4f}; {ci['upper']:.4f}]")
-    lineas += ["", f"CD de Pesaran p = {diag['cd_p']:.4f} | Wooldridge p = {diag['wool_p']:.4f} | "
-                   f"ADF de X1 p = {diag['adf_x1_p']:.4f}",
-               f"CIPS X2(t−1), rezagos por AIC: p = {diag['cips_x2_p']:.4f} (ver sensibilidad en tabla 3b)"]
-    # Conclusión sobre la estacionariedad de X2: depende del número de rezagos => no concluyente
+    w, p_wald, gl_w = diag["wald"]
+    lineas += ["", f"CD de Pesaran: {p_txt(diag['cd_p'])} (|ρ| medio = {sin_cero(diag['rho_m'], 2)}) | "
+                   f"Wooldridge: {p_txt(diag['wool_p'])} | ADF de X1: {p_txt(diag['adf_x1_p'])}",
+               f"Wald robusto de efectos fijos: χ²({gl_w}) = {w:.2f}, {p_txt(p_wald)}",
+               f"CIPS Y (rezagos por AIC): {p_txt(diag['cips_y_p'])} -> {diag['dec_y']}",
+               f"CIPS X2(t−1) (rezagos por AIC): {p_txt(diag['cips_x2_p'])} -> {diag['dec_x2']}"]
     sens = diag["cips_sens"]
-    fijos = sens[~sens["Rezagos CADF"].str.startswith("AIC")]
-    rechaza = [r for r, pv in zip(fijos["Rezagos CADF"], fijos["p X2(t−1)"].astype(float)) if pv < 0.05]
-    no_rechaza = [r for r in fijos["Rezagos CADF"] if r not in rechaza]
-    dx2 = coefs[(coefs["especificacion"].str.startswith("X2 en primeras")) & (coefs["variable"] == "X2_pct_ext_lag1")].iloc[0]
-    lineas += [f"Estacionariedad de X2: NO CONCLUYENTE. CIPS rechaza H0 al 5 % con {', '.join(rechaza)} "
-               f"rezago(s) y no la rechaza con {', '.join(no_rechaza)}.",
-               f"Robustez con ΔX2(t−1): b = {dx2['coef']:.4f}, p = {dx2['p']:.4f} "
-               f"(la conclusión sobre X2 no cambia si se usa la variable en diferencias)."]
+    fijos = sens[sens["rezagos"] != "aic"]
+    rechaza = fijos.loc[fijos["p_x2"] < 0.05, "rezagos"].tolist()
+    no_rechaza = fijos.loc[fijos["p_x2"] >= 0.05, "rezagos"].tolist()
+    lineas.append(f"  Sensibilidad CIPS X2(t−1), rezagos fijos: rechaza H0 al 5 % con "
+                  f"{', '.join(rechaza) or 'ninguno'}; no la rechaza con {', '.join(no_rechaza) or 'ninguno'}.")
+
+    def fila_coef(esp, var):
+        return coefs[(coefs["especificacion"] == esp) & (coefs["variable"] == var)].iloc[0]
+    dx2 = fila_coef(ESP_DX2, "X2_pct_ext_lag1")
+    p_x2 = principal.pvalues["X2_pct_ext_lag1"]
+    misma = (p_x2 < 0.05) == (dx2["p"] < 0.05)
+    lineas.append(f"Robustez con ΔX2(t−1): b = {dx2['coef']:.4f}, {p_txt(dx2['p'])}. "
+                  f"¿Misma decisión al 5 % que X2(t−1) en el modelo principal ({p_txt(p_x2)})? "
+                  f"{'Sí' if misma else 'No'}.")
+    lineas.append("")
+    for esp in [ESP_SIN_HOR, ESP_BAL, ESP_4AFP, ESP_DISC, ESP_FECHAS]:
+        x1, x2 = fila_coef(esp, "X1_limite"), fila_coef(esp, "X2_pct_ext_lag1")
+        lineas.append(f"{esp} (N = {int(x1['n'])}): X1 b = {x1['coef']:.4f}, {p_txt(x1['p'])} | "
+                      f"X2(t−1) b = {x2['coef']:.4f}, {p_txt(x2['p'])}")
+    lineas.append(f"Índice sintético a dic-2025 (dic-2009 = 100): "
+                  + ", ".join(f"Fondo {f} = {v:.1f}" for f, v in indice_final.items()))
+    lineas += ["", "DATOS PARA LAS NOTAS DE TABLAS Y FIGURAS",
+               f"Asteriscos: {NOTA_ASTERISCOS}",
+               f"Errores estándar: Driscoll-Kraay, núcleo de Bartlett, ancho de banda {ANCHO_BANDA} "
+               f"(sensibilidad: {', '.join(map(str, ANCHOS_SENSIBILIDAD))})",
+               f"CIPS: subpanel balanceado de {len(AFP_COMPLETAS) * 3} AFP-fondo x "
+               f"{len(pd.period_range(PERIODO_INICIO, PERIODO_FIN, freq='M'))} meses; rezagos 0-{CIPS_PMAX} "
+               f"(AIC); {CIPS_REPLICAS} réplicas Monte Carlo; semilla {SEMILLA}",
+               f"Exclusión de sensibilidad X2: {', '.join(mes_es(m) for m in MESES_AFECTADOS_X2)} "
+               f"(X2 rezagado de {', '.join(mes_es(m) for m in MESES_DISCREPANCIA_X2)})",
+               f"Correlaciones: {NOTA_CORR}"]
     (DIR_SAL / "resumen_resultados.txt").write_text("\n".join(lineas) + "\n", encoding="utf-8")
     for l in lineas:
         log(l)

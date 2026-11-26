@@ -579,7 +579,7 @@ COLUMNAS_X1 = ["circular", "fecha_circular", "deja_sin_efecto", "fecha_vigencia"
                "fecha_copia_archive", "sha256_pdf"]
 
 # Fuente de X1. El portal del BCRP bloquea las descargas automáticas (Incapsula), así que
-# el docente autorizó por escrito la sustitución por las copias de los mismos PDF oficiales
+# el docente autorizó la sustitución por las copias de los mismos PDF oficiales
 # en Internet Archive (numeral 2.4.3; ver incidencias_fuente.md).
 FUENTE_X1 = ("Internet Archive (web.archive.org): copia de los PDF oficiales de "
              "www.bcrp.gob.pe; sustitución autorizada por el docente (numeral 2.4.3)")

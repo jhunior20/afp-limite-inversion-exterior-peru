@@ -2,3 +2,4 @@
 datos_crudos/** -text
 docs/verificacion/*.json -text
 docs/verificacion/verificacion_hash_portal_oficial_BCRP_*.csv -text
+datos_procesados/datos_procesados_2024200505K.csv text eol=lf

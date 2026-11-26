@@ -1,4 +1,4 @@
-Variable,Coeficiente,EE (DK)
+Variable,Coeficiente,"EE (DK, ancho de banda 4)"
 Límite >30 % y ≤40 %,-0.4000,(0.3316)
 Límite >40 % y <50 %,-0.1310,(0.3038)
 Límite = 50 %,-0.3358,(0.2866)

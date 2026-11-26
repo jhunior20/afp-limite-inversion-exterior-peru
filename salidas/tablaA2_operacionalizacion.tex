@@ -1,0 +1,15 @@
+\begin{tabular}{lllllllll}
+\toprule
+Símbolo & Variable en la base & Rol & Definición & Indicador (fórmula) & Unidad & Frecuencia & Fuente & Vía \\
+\midrule
+Y & Y\_rentab & Dependiente & Rentabilidad logarítmica mensual nominal del valor cuota en soles & 100*ln(VC\_t/VC\_t-1), VC del último día con dato del mes & \% & Mensual (desde diaria) & SBS FP-1359 (2015-2025) y FP-1231 (2009-2014) & Web \\
+X1 & X1\_limite & Explicativa principal & Límite operativo de inversión en el exterior vigente al cierre del mes & Último registro con fecha de vigencia $<$= fin de mes & \% & Mensual (desde fechas de vigencia) & Circulares BCRP 025-2009 a 027-2018 (copias del Internet Archive) & Web \\
+X2(t) & X2\_pct\_ext & Descriptiva (no entra al modelo) & \% de la cartera invertido en el exterior (mismo mes) & 100*Inversiones en el exterior/Total cartera; vacío si total = 0 & \% & Mensual & SBS FP-1356 (2015-2025) y FP-1231 (2009-2014) & Web \\
+X2(t−1) & X2\_pct\_ext\_lag1 & Explicativa & \% de la cartera invertido en el exterior, rezagado un mes & X2\_pct\_ext del mes t-1 & \% & Mensual & SBS FP-1356 y FP-1231 & Web \\
+X2(t−2) & X2\_pct\_ext\_lag2 & Robustez (no entra al modelo principal) & \% en el exterior rezagado dos meses & X2\_pct\_ext del mes t-2 (construido antes de las exclusiones); vacío si no existe & \% & Mensual & SBS FP-1356 y FP-1231 & Web \\
+X2(t−3) & X2\_pct\_ext\_lag3 & Robustez (no entra al modelo principal) & \% en el exterior rezagado tres meses & X2\_pct\_ext del mes t-3 (construido antes de las exclusiones); vacío si no existe & \% & Mensual & SBS FP-1356 y FP-1231 & Web \\
+X3 & X3\_var\_tc & Explicativa & Variación mensual del tipo de cambio S/ por US$ & 100*ln(TC\_t/TC\_t-1), TC fin de periodo & \% & Mensual & BCRP PN01216PM & API \\
+C1 & C1\_rent\_acwi & Control & Rendimiento mensual de la bolsa mundial (ACWI, en US$) & 100*ln(P\_t/P\_t-1), cierre ajustado del último día hábil & \% & Mensual (desde diaria) & Yahoo Finance ACWI & API \\
+C2 & C2\_rent\_igbvl & Control & Rendimiento mensual del Índice General BVL & 100*ln(I\_t/I\_t-1), último dato válido del mes & \% & Mensual (desde diaria) & BCRP PD38026MD & API \\
+\bottomrule
+\end{tabular}

@@ -236,12 +236,12 @@ def diccionario() -> pd.DataFrame:
         ("periodo", "Llave", "Mes de referencia (cierre)", "AAAA-MM", "—", "Mensual", "—", "—"),
         ("afp", "Llave", "Administradora privada de fondos de pensiones", "—", "—", "Mensual", "SBS", "Web"),
         ("fondo", "Llave", "Tipo de fondo (1, 2, 3)", "—", "—", "Mensual", "SBS", "Web"),
-        ("Y_rentab", "Dependiente", "Rentabilidad mensual del fondo",
+        ("Y_rentab", "Dependiente", "Rentabilidad logarítmica mensual nominal del valor cuota en soles",
          "100*ln(VC_t/VC_t-1), VC del último día con dato del mes", "%", "Mensual (desde diaria)",
          "SBS FP-1359 (2015-2025) y FP-1231 (2009-2014)", "Web"),
         ("X1_limite", "Explicativa principal", "Límite operativo de inversión en el exterior vigente al cierre del mes",
          "Último registro con fecha de vigencia <= fin de mes", "%", "Mensual (desde fechas de vigencia)",
-         "Circulares BCRP 025-2009 a 027-2018 (Internet Archive, autorizado)", "Web"),
+         "Circulares BCRP 025-2009 a 027-2018 (copias del Internet Archive)", "Web"),
         ("X2_pct_ext", "Descriptiva (no entra al modelo)", "% de la cartera invertido en el exterior (mismo mes)",
          "100*Inversiones en el exterior/Total cartera; vacío si total = 0", "%", "Mensual",
          "SBS FP-1356 (2015-2025) y FP-1231 (2009-2014)", "Web"),
@@ -357,7 +357,9 @@ def main() -> None:
         f"cambios X1={cambios_x1}, máx. unidades/mes={max_unid}, X2 lag2={n_l2}, lag3={n_l3}")
 
     # PASO 12: guardar salidas (CSV y Excel de la base en la misma corrida)
-    panel.to_csv(SALIDA_CSV, index=False, encoding="utf-8")
+    # Saltos de línea de Linux (LF) en cualquier sistema: el SHA-256 del archivo
+    # coincide en la PC, en GitHub y en cualquier clon. Precisión completa, sin redondeo.
+    panel.to_csv(SALIDA_CSV, index=False, encoding="utf-8", lineterminator="\n")
     guardar_excel(panel)
     registro = pd.concat([sin_previo, excluidas], ignore_index=True)
     (registro.assign(periodo=registro["periodo"].astype(str))
