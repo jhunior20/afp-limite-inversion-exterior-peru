@@ -28,6 +28,7 @@ FECHA_CORTE = "2025-12-31"
 PERIODO_INICIO = "2010-01"      # primer mes de la muestra final
 PERIODO_FIN = "2025-12"         # último mes de la muestra final
 FONDOS = [1, 2, 3]              # se excluye el Fondo 0
+DECIMALES_BASE = 10             # redondeo de la base procesada (SHA-256 estable entre sistemas)
 
 # Orden de presentación de las AFP en la base procesada:
 # primero las que operan todo el periodo (2010-2025), luego las que tienen
@@ -266,7 +267,7 @@ def diccionario() -> pd.DataFrame:
                                         "frecuencia", "fuente", "via"])
 
 
-# --- Copia en Excel (mismos valores que el CSV, sin redondear) ---------------------------
+# --- Copia en Excel (mismos valores que el CSV, redondeados a DECIMALES_BASE) ------------
 def guardar_excel(panel: pd.DataFrame) -> None:
     """datos_procesados_<código>.xlsx: una sola hoja, formato normal, encabezado en negrita."""
     wb = Workbook()
@@ -357,8 +358,15 @@ def main() -> None:
         f"cambios X1={cambios_x1}, máx. unidades/mes={max_unid}, X2 lag2={n_l2}, lag3={n_l3}")
 
     # PASO 12: guardar salidas (CSV y Excel de la base en la misma corrida)
-    # Saltos de línea de Linux (LF) en cualquier sistema: el SHA-256 del archivo
-    # coincide en la PC, en GitHub y en cualquier clon. Precisión completa, sin redondeo.
+    # Las variables numéricas se redondean a DECIMALES_BASE decimales: cada sistema calcula los
+    # logaritmos con diferencias en el último dígito (del orden de 1e-15), que cambiarían el
+    # SHA-256 sin cambiar ningún resultado. Con el redondeo y los saltos de línea LF, el
+    # SHA-256 coincide en Windows, Linux y GitHub. Los crudos no se tocan: solo se leen.
+    flotantes = panel.select_dtypes("float").columns
+    antes = panel[flotantes].copy()
+    panel[flotantes] = panel[flotantes].round(DECIMALES_BASE)
+    assert ((panel[flotantes] - antes).abs().max().max() <= 0.6 * 10 ** -DECIMALES_BASE), "Redondeo inesperado"
+    assert panel[flotantes].isna().equals(antes.isna()), "El redondeo cambió valores vacíos"
     panel.to_csv(SALIDA_CSV, index=False, encoding="utf-8", lineterminator="\n")
     guardar_excel(panel)
     registro = pd.concat([sin_previo, excluidas], ignore_index=True)

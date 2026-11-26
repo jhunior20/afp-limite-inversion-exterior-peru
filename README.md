@@ -43,6 +43,15 @@ El orden es obligatorio: 01 → 02 → 03 → 04. Cada script lee lo que deja el
 - `02_scraping_web.py` tiene `REUSAR_DESCARGAS = True`: si un archivo original ya está en `datos_crudos/`, no se vuelve a pedir. En una carpeta limpia descarga los 325 archivos de la SBS y las 16 circulares (unos 11 minutos, con 1,5 s de pausa entre solicitudes).
 - Versiones exactas de las librerías: `requirements.txt`.
 
+## Cómo reproducir los resultados
+
+Hay dos formas de ejecutar el proyecto, según lo que se quiera comprobar:
+
+1. **Reproducción exacta, con los crudos del repositorio.** Con Python 3.11.9 y las versiones de `requirements.txt`, ejecutar solo `03_limpieza_datos.py` y `04_analisis.py`. Así se usan los datos crudos tal como se descargaron en las fechas de la tabla siguiente. La base procesada debe tener el SHA-256 indicado en «Base procesada», y las tablas y cifras de `salidas/` deben coincidir con las del repositorio. Las figuras pueden variar unos píxeles de tamaño si cambian las fuentes tipográficas instaladas, sin que cambien los datos dibujados.
+2. **Nueva extracción, de 01 a 04.** Descarga los datos tal como están en la web el día de la ejecución. Las fuentes pueden revisar datos ya publicados; por ejemplo, Yahoo Finance recalcula los precios ajustados históricos, por lo que la base y su SHA-256 cambian. En una prueba con datos descargados el 2026-11-26, solo dos cifras reportadas variaron, en el cuarto decimal: el coeficiente de C1 en la regresión del Fondo 2 (de 0.3159 a 0.3160) y el p-valor de ΔX2(t−1) (de .581 a .580). Ninguna conclusión cambió.
+
+La nueva extracción reescribe los archivos de `datos_crudos/` y agrega líneas a `log_ejecucion.txt`. Para no alterar los crudos publicados, conviene hacerla en una copia de la carpeta. Si se hizo en la carpeta original, `git restore datos_crudos/ log_ejecucion.txt` devuelve esos archivos a la versión del repositorio.
+
 ## Fechas de extracción
 
 | Datos | Fecha | Evidencia |
@@ -54,13 +63,13 @@ El orden es obligatorio: 01 → 02 → 03 → 04. Cada script lee lo que deja el
 ## Base procesada
 
 - Archivo: `datos_procesados/datos_procesados_2024200505K.csv` (2 303 filas × 12 columnas)
-- **SHA-256:** `07e1d3cbebe66ab3133676291b8aeef9f28f608cb8c2dc654f6dad9357fc487d`
+- **SHA-256:** `f896a5e13d6d5eb00c7b8db72c39ec962f88a5262192250ad28600b4d68e9a23`
 
-  El SHA-256 verifica la integridad del archivo publicado. La base se guarda con saltos de línea LF para que el hash coincida en Windows, Linux y GitHub. Si el script 03 se vuelve a ejecutar en otro sistema operativo o con otras versiones de las librerías, el hash puede variar por diferencias en el último decimal de los cálculos, sin que cambien los valores; para comprobar la réplica se comparan los valores con tolerancia (por ejemplo, 1e-9).
+  El SHA-256 verifica la integridad del archivo publicado. El 03 guarda las variables numéricas redondeadas a 10 decimales y con saltos de línea LF. Así, el hash es el mismo en Windows, Linux y GitHub: las diferencias de cálculo entre sistemas (del orden de 1e-15) desaparecen con el redondeo, que no cambia ningún resultado del 04. Se comprobó ejecutando el 03 con los crudos del repositorio en Windows y en Linux, con las versiones de `requirements.txt`.
 - Columnas: `periodo, afp, fondo, Y_rentab, X1_limite, X2_pct_ext, X2_pct_ext_lag1, X2_pct_ext_lag2, X2_pct_ext_lag3, X3_var_tc, C1_rent_acwi, C2_rent_igbvl`
 - **`X2_pct_ext_lag2` y `X2_pct_ext_lag3`** son el % en el exterior de los meses t−2 y t−3. Se usan solo en la robustez, no en el modelo principal. El 03 los construye con todos los meses disponibles **antes** de aplicar las exclusiones, incluidos dic-2009 y los meses que luego se excluyen, y los une por mes calendario. Así no se pierden datos: hay 2 288 valores de lag2 y 2 273 de lag3. Cuando el mes t−k no existe, la celda queda vacía.
 - Orden de las filas: AFP (Integra, Prima, Profuturo, Horizonte, Habitat), luego fondo y luego mes. Primero van las AFP que operan todo el periodo; el orden no cambia ningún valor.
-- Copia en Excel: `datos_procesados/datos_procesados_2024200505K.xlsx`. La genera `guardar_excel` en la misma corrida que el CSV, así que los dos siempre se actualizan juntos. Tiene una sola hoja con los mismos datos, sin redondear. La base oficial y la que lleva SHA-256 es el CSV.
+- Copia en Excel: `datos_procesados/datos_procesados_2024200505K.xlsx`. La genera `guardar_excel` en la misma corrida que el CSV, así que los dos siempre se actualizan juntos. Tiene una sola hoja con los mismos datos, redondeados a 10 decimales como el CSV. La base oficial y la que lleva SHA-256 es el CSV.
 - Diccionario de variables en tres formatos: `diccionario_variables.csv`, `.xlsx` y `.md`.
 - Observaciones por AFP: Habitat 446, Horizonte 129, Integra 576, Prima 576, Profuturo 576. Se usan los fondos 1, 2 y 3; el Fondo 0 se excluye.
 
@@ -91,7 +100,7 @@ La columna `paso` indica en qué etapa de la limpieza sale cada fila:
 
 ## Análisis (`04_analisis.py` → `salidas/`)
 
-El script lee la base, el diccionario y el registro de exclusiones de `datos_procesados/`. Solo para X1 (cronología de la tabla A1 y sensibilidad de fechas) lee también el crudo de X1 en `datos_crudos/` (`datos_crudos_web_X1_limite_operativo_2024200505K.csv`). No modifica ninguno. Genera 42 archivos en `salidas/`: 17 tablas en `.csv` y `.tex` (con booktabs), 7 figuras y `resumen_resultados.txt`. Las figuras no llevan títulos generales ni notas: el número, el título y la nota van en el artículo (APA 7). Las salidas usan formato APA: `p < .001`, sin cero inicial en p, r y R², y asteriscos calculados con los p-valores sin redondear (* p < .10, ** p < .05, *** p < .01). Tarda alrededor de un minuto, sobre todo por las simulaciones del CIPS. Con la misma base y las mismas versiones de `requirements.txt`, dos ejecuciones dan archivos idénticos (mismo SHA-256).
+El script lee la base, el diccionario y el registro de exclusiones de `datos_procesados/`. Solo para X1 (cronología de la tabla A1 y sensibilidad de fechas) lee también el crudo de X1 en `datos_crudos/` (`datos_crudos_web_X1_limite_operativo_2024200505K.csv`) y, para el enlace oficial de cada circular en la cronología, el crudo de circulares (`datos_crudos_bcrp_circulares_2024200505K.csv`). No modifica ninguno. Genera 42 archivos en `salidas/`: 17 tablas en `.csv` y `.tex` (con booktabs), 7 figuras y `resumen_resultados.txt`. Las figuras no llevan títulos generales ni notas: el número, el título y la nota van en el artículo (APA 7). Las salidas usan formato APA: `p < .001`, sin cero inicial en p, r y R², y asteriscos calculados con los p-valores sin redondear (* p < .10, ** p < .05, *** p < .01). Tarda alrededor de un minuto, sobre todo por las simulaciones del CIPS. Con la misma base y las mismas versiones de `requirements.txt`, dos ejecuciones dan archivos idénticos (mismo SHA-256).
 
 | Archivo | Contenido |
 |---|---|
@@ -106,7 +115,7 @@ El script lee la base, el diccionario y el registro de exclusiones de `datos_pro
 | `tabla5_robustez` | 17 especificaciones, con columna de ancho de banda DK (4, 6 u 8): sin 2020-2021, por fondo, sin Horizonte, 3 AFP con panel balanceado, 4 AFP vigentes desde oct-2013 (balanceado), sin abr-2022 ni dic-2022, X1 con vigencia aproximada al mes siguiente, subperiodos, rezagos de X2, ΔX2 y anchos de banda 6 y 8 |
 | `tabla5a_robustez_seleccion` | Selección de 10 especificaciones para el cuerpo del artículo |
 | `tabla6_robustez_x1_por_tramos` | X1 por tramos de régimen regulatorio (base: 24-30 %) |
-| `tablaA1_cronologia_limite` | 32 registros de vigencia de las 16 circulares, con el mes en que rige cada uno, el estado de la fecha de vigencia y el inicio del SHA-256 del PDF; comprueba que reproduce el X1 de la base |
+| `tablaA1_cronologia_limite` | 32 registros de vigencia de las 16 circulares, con el mes en que rige cada uno, el estado de la fecha de vigencia, el inicio del SHA-256 del PDF y el enlace oficial del BCRP (columna `Enlace oficial (BCRP)` en el `.csv`; en el `.tex`, hipervínculo `\href` sobre el número de circular); comprueba que reproduce el X1 de la base |
 | `tablaA2_operacionalizacion` | Operacionalización de las variables, generada desde el diccionario |
 | `tablaA3_cobertura_panel` | Cobertura por AFP-fondo: primer y último mes, observaciones y filas no incluidas; total 2 303 y subtotal del panel balanceado 1 728 |
 | `tabla_metodos_variables` | Variables del modelo para Métodos (variable, rol y definición), generada desde el diccionario |
@@ -120,6 +129,8 @@ El script lee la base, el diccionario y el registro de exclusiones de `datos_pro
 | `figura6_correlacion_por_fondo.png` | Correlación de Y con cada explicativa, por fondo |
 | `figura7_coeficientes_robustez.png` | Coeficientes e IC 95 % de X1, X2 y X3 en todas las especificaciones |
 | `resumen_resultados.txt` | Coeficientes del modelo principal y p-valores de los diagnósticos |
+
+**Uso de los `.tex` en LaTeX:** las tablas requieren `\usepackage{booktabs}`. La tabla de cronología (`tablaA1_cronologia_limite.tex`) usa `\href`, por lo que el documento también debe cargar `\usepackage{hyperref}`.
 
 **Modelo principal (EF + Driscoll-Kraay, ancho de banda 4):** N = 2 303; 15 unidades AFP-fondo; R² within = 0,656.
 

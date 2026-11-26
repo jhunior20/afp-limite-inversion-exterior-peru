@@ -12,7 +12,7 @@ Contraste de X2 (API BCRPData),https://estadisticas.bcrp.gob.pe/estadisticas/ser
 Ventana y fecha de corte,FECHA_INICIO = 2009-12-01; FECHA_CORTE = 2025-12-31 (dic-2009 solo como mes base)
 Fechas de extracción,API y SBS: 2026-11-05; circulares y PN01198MM: 2026-11-19
 Base procesada,datos_procesados/datos_procesados_2024200505K.csv (2303 filas x 12 columnas)
-SHA-256 de la base,07e1d3cbebe66ab3133676291b8aeef9f28f608cb8c2dc654f6dad9357fc487d
+SHA-256 de la base,f896a5e13d6d5eb00c7b8db72c39ec962f88a5262192250ad28600b4d68e9a23
 Diccionario,datos_procesados/diccionario_variables.csv (también .xlsx y .md)
 Copias de las circulares,"datos_crudos/datos_crudos_bcrp_circulares_2024200505K.csv (URL oficial, URL de la copia, fecha de captura y SHA-256 de cada PDF)"
 Verificaciones,docs/verificacion/ y datos_procesados/registro_exclusiones.csv

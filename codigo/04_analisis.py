@@ -110,6 +110,7 @@ ARCHIVO_DICC = RAIZ / "datos_procesados" / "diccionario_variables.csv"
 ARCHIVO_EXCL = RAIZ / "datos_procesados" / "registro_exclusiones.csv"
 # Insumo adicional declarado (solo lectura): fechas de vigencia de X1 para la tabla A1
 ARCHIVO_X1_CRUDO = RAIZ / "datos_crudos" / f"datos_crudos_web_X1_limite_operativo_{CODIGO}.csv"
+ARCHIVO_CIRCULARES = RAIZ / "datos_crudos" / f"datos_crudos_bcrp_circulares_{CODIGO}.csv"
 DIR_SAL = RAIZ / "salidas"
 ARCHIVO_LOG = RAIZ / "log_ejecucion.txt"
 
@@ -181,22 +182,27 @@ def p_txt(p: float) -> str:
     return "p < .001" if p < 0.001 else f"p = {sin_cero(p, 3)}"
 
 
-def a_latex(df: pd.DataFrame, ruta: Path, alinear: str = None) -> None:
-    """Escribe una tabla tabular con booktabs (sin depender de jinja2)."""
+def a_latex(df: pd.DataFrame, ruta: Path, alinear: str = None, sin_escapar: tuple = ()) -> None:
+    """Escribe una tabla tabular con booktabs (sin depender de jinja2).
+    Las columnas de sin_escapar ya traen LaTeX (p. ej., \\href) y se copian tal cual."""
     alinear = alinear or "l" + "r" * (df.shape[1] - 1)
     esc = lambda s: (str(s).replace("{", r"\{").replace("}", r"\}")
                      .replace("%", r"\%").replace("_", r"\_").replace("&", r"\&")
                      .replace("<", "$<$").replace(">", "$>$"))
     filas = [r"\begin{tabular}{" + alinear + "}", r"\toprule",
              " & ".join(esc(c) for c in df.columns) + r" \\", r"\midrule"]
-    filas += [" & ".join(esc(v) for v in fila) + r" \\" for fila in df.astype(str).values]
+    libres = [c in sin_escapar for c in df.columns]
+    filas += [" & ".join(v if lib else esc(v) for v, lib in zip(fila, libres)) + r" \\"
+              for fila in df.astype(str).values]
     filas += [r"\bottomrule", r"\end{tabular}"]
     ruta.write_text("\n".join(filas) + "\n", encoding="utf-8")
 
 
-def guardar_tabla(df: pd.DataFrame, nombre: str, alinear: str = None) -> None:
+def guardar_tabla(df: pd.DataFrame, nombre: str, alinear: str = None,
+                  tex: pd.DataFrame = None, sin_escapar: tuple = ()) -> None:
+    """CSV con todas las columnas; el .tex usa `tex` si se entrega (p. ej., con enlaces \\href)."""
     df.to_csv(DIR_SAL / f"{nombre}.csv", index=False, encoding="utf-8")
-    a_latex(df, DIR_SAL / f"{nombre}.tex", alinear)
+    a_latex(df if tex is None else tex, DIR_SAL / f"{nombre}.tex", alinear, sin_escapar)
     log(f"Tabla guardada: {nombre} (.csv y .tex)")
 
 
@@ -730,7 +736,7 @@ def tabla_principal(df: pd.DataFrame):
     modelos = {
         "(1) MCO agrupado (DK)": estimar(df, VARS_X, efectos=False),
         "(2) Efectos fijos (EE clásicos)": estimar(df, VARS_X, cov="unadjusted"),
-        "(3) Efectos fijos (DK) — principal": estimar(df, VARS_X),
+        "(3) Efectos fijos (DK), principal": estimar(df, VARS_X),
     }
     filas = []
     for v in VARS_X + ["const"]:
@@ -750,7 +756,7 @@ def tabla_principal(df: pd.DataFrame):
     filas.append(["Errores estándar", dk, "Clásicos", dk])
     t = pd.DataFrame(filas, columns=["Variable"] + list(modelos.keys()))
     guardar_tabla(t, "tabla4_modelo_principal", alinear="lrrr")
-    return modelos["(3) Efectos fijos (DK) — principal"]
+    return modelos["(3) Efectos fijos (DK), principal"]
 
 
 def robustez(df: pd.DataFrame, principal):
@@ -968,6 +974,18 @@ def tabla_cronologia_limite(df: pd.DataFrame) -> None:
     assert np.allclose(reconstruido.values, base.values), "El crudo de X1 no reproduce el X1 de la base"
     rige = asign.groupby("registro")["periodo"].agg(["min", "max"])
 
+    # Enlace oficial de cada circular, tomado del crudo de circulares (solo lectura)
+    circ = pd.read_csv(ARCHIVO_CIRCULARES, dtype=str, encoding="utf-8-sig")
+    por_circ = circ.groupby("circular")["url_oficial_bcrp"].unique()
+    assert (por_circ.str.len() == 1).all(), "Una circular tiene más de un enlace oficial"
+    enlace = por_circ.str[0].to_dict()
+    assert set(c["circular"]) <= set(enlace), "Falta el enlace oficial de alguna circular"
+    assert all(u.startswith("https://www.bcrp.gob.pe/") for u in enlace.values()), "Enlace fuera del portal del BCRP"
+    for col in ("fecha_circular", "sha256_pdf"):     # el crudo de circulares coincide con el de X1
+        a = c.set_index("circular")[col].groupby(level=0).first()
+        b = circ.set_index("circular")[col].groupby(level=0).first()
+        assert a.equals(b.reindex(a.index)), f"El crudo de circulares no coincide con el de X1 en {col}"
+
     filas = []
     for r in c.itertuples():
         if r.registro in rige.index:
@@ -979,13 +997,17 @@ def tabla_cronologia_limite(df: pd.DataFrame) -> None:
         filas.append([r.registro + 1, f"N.° {r.circular}-BCRP", r.fecha_circular,
                       r.fecha_vigencia.strftime("%Y-%m-%d"), f"{r.porcentaje:g}", periodo_rige,
                       estado_vigencia(r.tipo_vigencia), "BCRP (copia del Internet Archive)",
-                      str(r.sha256_pdf)[:12]])
+                      str(r.sha256_pdf)[:12], enlace[r.circular]])
     t = pd.DataFrame(filas, columns=["N.º", "Circular", "Fecha de emisión", "Vigencia usada", "Límite (%)",
                                      "Rige al cierre de", "Estado de la fecha de vigencia", "Fuente",
-                                     "SHA-256 del PDF (inicio)"])
+                                     "SHA-256 del PDF (inicio)", "Enlace oficial (BCRP)"])
     log(f"Cronología de X1: {len(t)} registros de vigencia de {c['circular'].nunique()} circulares; "
         f"reproduce el X1 de la base en los {len(base)} meses")
-    guardar_tabla(t, "tablaA1_cronologia_limite", alinear="rllllllll")
+    # En el .tex, el número de circular enlaza a su dirección oficial (requiere \usepackage{hyperref})
+    tex = t.drop(columns="Enlace oficial (BCRP)").copy()
+    tex["Circular"] = [r"\href{" + u + "}{" + n + "}" for u, n in zip(t["Enlace oficial (BCRP)"], t["Circular"])]
+    log(f"Cronología de X1: enlace oficial verificado para las {len(enlace)} circulares")
+    guardar_tabla(t, "tablaA1_cronologia_limite", alinear="rllllllll", tex=tex, sin_escapar=("Circular",))
 
 
 SIMBOLO = {"Y_rentab": "Y", "X1_limite": "X1", "X2_pct_ext": "X2(t)", "X2_pct_ext_lag1": "X2(t−1)",

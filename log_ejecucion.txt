@@ -3574,3 +3574,167 @@
 2026-11-26 10:44:20 | 04_analisis | Exclusión de sensibilidad X2: abr-2022, dic-2022 (X2 rezagado de mar-2022, nov-2022)
 2026-11-26 10:44:20 | 04_analisis | Correlaciones: Correlaciones descriptivas: no se reporta significancia, porque X1, X3, C1 y C2 se repiten entre fondos cada mes y las observaciones no son independientes.
 2026-11-26 10:44:20 | 04_analisis | Fin del análisis
+2026-11-26 17:23:04 | 03_limpieza | Inicio de la limpieza
+2026-11-26 17:23:04 | 03_limpieza | Leído datos_crudos_web_Y_valor_cuota_2024200505K.csv: 60332 filas
+2026-11-26 17:23:04 | 03_limpieza | Y: 2325 cierres mensuales AFP-fondo; meses incompletos detectados: 3
+2026-11-26 17:23:05 | 03_limpieza | Leído datos_crudos_web_X2_cartera_exterior_2024200505K.csv: 207084 filas
+2026-11-26 17:23:05 | 03_limpieza | X2: 2325 filas AFP-fondo-mes; meses sin cartera (total = 0): 7
+2026-11-26 17:23:05 | 03_limpieza | Leído datos_crudos_web_X1_limite_operativo_2024200505K.csv: 32 filas
+2026-11-26 17:23:05 | 03_limpieza | X1: 192 meses construidos desde 32 registros de vigencia
+2026-11-26 17:23:05 | 03_limpieza | Leído datos_crudos_api_X3_tipo_cambio_2024200505K.csv: 193 filas
+2026-11-26 17:23:05 | 03_limpieza | Leído datos_crudos_api_C1_acwi_2024200505K.csv: 4046 filas
+2026-11-26 17:23:05 | 03_limpieza | Leído datos_crudos_api_C2_igbvl_2024200505K.csv: 4197 filas
+2026-11-26 17:23:05 | 03_limpieza | Validaciones OK: N=2303, sin mes previo=3, excluidas=7, cambios X1=30, máx. unidades/mes=13, X2 lag2=2288, lag3=2273
+2026-11-26 17:23:05 | 03_limpieza | Guardado datos_procesados_2024200505K.xlsx: 2303 filas x 12 columnas
+2026-11-26 17:23:05 | 03_limpieza | Guardado datos_procesados_2024200505K.csv: 2303 filas x 12 columnas
+2026-11-26 17:23:05 | 03_limpieza | SHA-256 datos_procesados_2024200505K.csv: f896a5e13d6d5eb00c7b8db72c39ec962f88a5262192250ad28600b4d68e9a23
+2026-11-26 17:23:05 | 03_limpieza | Fin de la limpieza
+2026-11-26 17:23:09 | 04_analisis | Inicio del análisis
+2026-11-26 17:23:09 | 04_analisis | Datos leídos: 2303 filas, 15 unidades AFP-fondo
+2026-11-26 17:23:09 | 04_analisis | Tabla guardada: tabla1_descriptivos (.csv y .tex)
+2026-11-26 17:23:09 | 04_analisis | Tabla guardada: tabla1b_descriptivos_por_fondo (.csv y .tex)
+2026-11-26 17:23:10 | 04_analisis | Figura guardada: figura1_limite_vs_exterior.png
+2026-11-26 17:23:10 | 04_analisis | Figura guardada: figura2_rentabilidad_acumulada.png
+2026-11-26 17:23:10 | 04_analisis | Figura guardada: figura3_distribucion_rentabilidad.png
+2026-11-26 17:23:10 | 04_analisis | Tabla guardada: tabla2_correlaciones (.csv y .tex)
+2026-11-26 17:23:10 | 04_analisis | Correlaciones descriptivas: no se reporta significancia, porque X1, X3, C1 y C2 se repiten entre fondos cada mes y las observaciones no son independientes.
+2026-11-26 17:23:11 | 04_analisis | Figura guardada: figura4_mapa_correlaciones.png
+2026-11-26 17:23:11 | 04_analisis | Figura guardada: figura5_dispersion_Y_vs_explicativas.png
+2026-11-26 17:23:11 | 04_analisis | Figura guardada: figura6_correlacion_por_fondo.png
+2026-11-26 17:23:11 | 04_analisis | Tabla guardada: tabla2b_correlaciones_por_fondo (.csv y .tex)
+2026-11-26 17:23:11 | 04_analisis | Control DK: el estimador propio reproduce a linearmodels en la muestra completa (dif. 5.8e-16)
+2026-11-26 17:23:42 | 04_analisis | Tabla guardada: tabla3b_cips_sensibilidad_rezagos (.csv y .tex)
+2026-11-26 17:23:42 | 04_analisis | Tabla guardada: tabla3_diagnosticos (.csv y .tex)
+2026-11-26 17:23:42 | 04_analisis | Tabla guardada: tabla3a_diagnosticos_resumen (.csv y .tex)
+2026-11-26 17:23:42 | 04_analisis | Tabla guardada: tabla4_modelo_principal (.csv y .tex)
+2026-11-26 17:23:42 | 04_analisis | Robustez Sin Horizonte: N = 2174 (129 filas de Horizonte fuera; 12 unidades)
+2026-11-26 17:23:43 | 04_analisis | Robustez 4 AFP vigentes desde oct-2013 (balanceado): 12 unidades x 147 meses = 1764 filas (oct-2013 a dic-2025); X1 toma 25 valores distintos
+2026-11-26 17:23:43 | 04_analisis | Robustez Sin abr-2022 ni dic-2022: N = 2279 (24 filas fuera; X2(t−1) de mar-2022, nov-2022)
+2026-11-26 17:23:43 | 04_analisis | Sensibilidad de fechas de X1: 8 registros aproximados desplazados al día 1 del mes siguiente; 24 vigencias explícitas sin cambio; crudo y base sin modificar
+2026-11-26 17:23:43 | 04_analisis | Robustez X1 con vigencia aproximada al mes siguiente: X1 cambia en 7 meses (ene-2010, jun-2010, jul-2010, set-2010, ene-2013, feb-2013, abr-2013)
+2026-11-26 17:23:43 | 04_analisis | Tabla guardada: tabla5_robustez (.csv y .tex)
+2026-11-26 17:23:43 | 04_analisis | Tabla guardada: tabla5a_robustez_seleccion (.csv y .tex)
+2026-11-26 17:23:43 | 04_analisis | Tabla guardada: tabla6_robustez_x1_por_tramos (.csv y .tex)
+2026-11-26 17:23:43 | 04_analisis | Figura guardada: figura7_coeficientes_robustez.png
+2026-11-26 17:23:44 | 04_analisis | Cronología de X1: 32 registros de vigencia de 16 circulares; reproduce el X1 de la base en los 192 meses
+2026-11-26 17:23:44 | 04_analisis | Cronología de X1: enlace oficial verificado para las 16 circulares
+2026-11-26 17:23:44 | 04_analisis | Tabla guardada: tablaA1_cronologia_limite (.csv y .tex)
+2026-11-26 17:23:44 | 04_analisis | Tabla guardada: tablaA2_operacionalizacion (.csv y .tex)
+2026-11-26 17:23:44 | 04_analisis | Cobertura: 2303 observaciones en 15 unidades; balanceado = 1728
+2026-11-26 17:23:44 | 04_analisis | Tabla guardada: tablaA3_cobertura_panel (.csv y .tex)
+2026-11-26 17:23:44 | 04_analisis | Tabla guardada: tabla_metodos_variables (.csv y .tex)
+2026-11-26 17:23:44 | 04_analisis | SHA-256 de la base procesada: f896a5e13d6d5eb00c7b8db72c39ec962f88a5262192250ad28600b4d68e9a23
+2026-11-26 17:23:44 | 04_analisis | Tabla guardada: anexo_datos_codigo (.csv y .tex)
+2026-11-26 17:23:44 | 04_analisis | Tabla guardada: anexo_correspondencia_archivos (.csv y .tex)
+2026-11-26 17:23:44 | 04_analisis | RESUMEN DEL MODELO PRINCIPAL (EF + Driscoll-Kraay, ancho de banda 4)
+2026-11-26 17:23:44 | 04_analisis | N = 2303 | unidades = 15 | R² within = .656
+2026-11-26 17:23:44 | 04_analisis | 
+2026-11-26 17:23:44 | 04_analisis | X1: Límite operativo             b = -0.0183  EE = 0.0119  p = .125    IC95 = [-0.0417; 0.0051]
+2026-11-26 17:23:44 | 04_analisis | X2: % en el exterior (t−1)       b =  0.0015  EE = 0.0065  p = .818    IC95 = [-0.0113; 0.0143]
+2026-11-26 17:23:44 | 04_analisis | X3: Var. tipo de cambio          b =  0.3142  EE = 0.0700  p < .001    IC95 = [0.1769; 0.4515]
+2026-11-26 17:23:44 | 04_analisis | C1: Bolsa mundial (ACWI)         b =  0.3028  EE = 0.0245  p < .001    IC95 = [0.2548; 0.3508]
+2026-11-26 17:23:44 | 04_analisis | C2: Bolsa de Lima (BVL)          b =  0.1984  EE = 0.0184  p < .001    IC95 = [0.1624; 0.2345]
+2026-11-26 17:23:44 | 04_analisis | 
+2026-11-26 17:23:44 | 04_analisis | CD de Pesaran: p < .001 (|ρ| medio = .57) | Wooldridge: p = .002 | ADF de X1: p = .015
+2026-11-26 17:23:44 | 04_analisis | Wald robusto de efectos fijos: χ²(14) = 82.69, p < .001
+2026-11-26 17:23:44 | 04_analisis | CIPS Y (rezagos por AIC): p < .001 -> Se rechaza H0
+2026-11-26 17:23:44 | 04_analisis | CIPS X2(t−1) (rezagos por AIC): p = .043 -> No concluyente: depende del rezago (tabla 3b)
+2026-11-26 17:23:44 | 04_analisis |   Sensibilidad CIPS X2(t−1), rezagos fijos: rechaza H0 al 5 % con 0, 1; no la rechaza con 2, 3, 4.
+2026-11-26 17:23:44 | 04_analisis | Robustez con ΔX2(t−1): b = 0.0118, p = .581. ¿Misma decisión al 5 % que X2(t−1) en el modelo principal (p = .818)? Sí.
+2026-11-26 17:23:44 | 04_analisis | 
+2026-11-26 17:23:44 | 04_analisis | Sin Horizonte (N = 2174): X1 b = -0.0167, p = .168 | X2(t−1) b = 0.0005, p = .939
+2026-11-26 17:23:44 | 04_analisis | Solo 3 AFP completas (balanceado) (N = 1728): X1 b = -0.0191, p = .120 | X2(t−1) b = 0.0035, p = .608
+2026-11-26 17:23:44 | 04_analisis | 4 AFP vigentes desde oct-2013 (balanceado) (N = 1764): X1 b = -0.0273, p = .135 | X2(t−1) b = -0.0006, p = .933
+2026-11-26 17:23:44 | 04_analisis | Sin abr-2022 ni dic-2022 (N = 2279): X1 b = -0.0196, p = .106 | X2(t−1) b = 0.0019, p = .774
+2026-11-26 17:23:44 | 04_analisis | X1 con vigencia aproximada al mes siguiente (N = 2303): X1 b = -0.0181, p = .118 | X2(t−1) b = 0.0015, p = .816
+2026-11-26 17:23:44 | 04_analisis | Índice sintético a dic-2025 (dic-2009 = 100): Fondo 1 = 257.3, Fondo 2 = 276.2, Fondo 3 = 267.0
+2026-11-26 17:23:44 | 04_analisis | 
+2026-11-26 17:23:44 | 04_analisis | DATOS PARA LAS NOTAS DE TABLAS Y FIGURAS
+2026-11-26 17:23:44 | 04_analisis | Asteriscos: * p < .10, ** p < .05, *** p < .01 (calculados con los p-valores sin redondear)
+2026-11-26 17:23:44 | 04_analisis | Errores estándar: Driscoll-Kraay, núcleo de Bartlett, ancho de banda 4 (sensibilidad: 6, 8)
+2026-11-26 17:23:44 | 04_analisis | CIPS: subpanel balanceado de 9 AFP-fondo x 192 meses; rezagos 0-4 (AIC); 2000 réplicas Monte Carlo; semilla 505
+2026-11-26 17:23:44 | 04_analisis | Exclusión de sensibilidad X2: abr-2022, dic-2022 (X2 rezagado de mar-2022, nov-2022)
+2026-11-26 17:23:44 | 04_analisis | Correlaciones: Correlaciones descriptivas: no se reporta significancia, porque X1, X3, C1 y C2 se repiten entre fondos cada mes y las observaciones no son independientes.
+2026-11-26 17:23:44 | 04_analisis | Fin del análisis
+2026-11-26 17:26:48 | 03_limpieza | Inicio de la limpieza
+2026-11-26 17:26:49 | 03_limpieza | Leído datos_crudos_web_Y_valor_cuota_2024200505K.csv: 60332 filas
+2026-11-26 17:26:49 | 03_limpieza | Y: 2325 cierres mensuales AFP-fondo; meses incompletos detectados: 3
+2026-11-26 17:26:49 | 03_limpieza | Leído datos_crudos_web_X2_cartera_exterior_2024200505K.csv: 207084 filas
+2026-11-26 17:26:49 | 03_limpieza | X2: 2325 filas AFP-fondo-mes; meses sin cartera (total = 0): 7
+2026-11-26 17:26:49 | 03_limpieza | Leído datos_crudos_web_X1_limite_operativo_2024200505K.csv: 32 filas
+2026-11-26 17:26:49 | 03_limpieza | X1: 192 meses construidos desde 32 registros de vigencia
+2026-11-26 17:26:49 | 03_limpieza | Leído datos_crudos_api_X3_tipo_cambio_2024200505K.csv: 193 filas
+2026-11-26 17:26:49 | 03_limpieza | Leído datos_crudos_api_C1_acwi_2024200505K.csv: 4046 filas
+2026-11-26 17:26:49 | 03_limpieza | Leído datos_crudos_api_C2_igbvl_2024200505K.csv: 4197 filas
+2026-11-26 17:26:49 | 03_limpieza | Validaciones OK: N=2303, sin mes previo=3, excluidas=7, cambios X1=30, máx. unidades/mes=13, X2 lag2=2288, lag3=2273
+2026-11-26 17:26:49 | 03_limpieza | Guardado datos_procesados_2024200505K.xlsx: 2303 filas x 12 columnas
+2026-11-26 17:26:49 | 03_limpieza | Guardado datos_procesados_2024200505K.csv: 2303 filas x 12 columnas
+2026-11-26 17:26:49 | 03_limpieza | SHA-256 datos_procesados_2024200505K.csv: f896a5e13d6d5eb00c7b8db72c39ec962f88a5262192250ad28600b4d68e9a23
+2026-11-26 17:26:49 | 03_limpieza | Fin de la limpieza
+2026-11-26 17:26:52 | 04_analisis | Inicio del análisis
+2026-11-26 17:26:52 | 04_analisis | Datos leídos: 2303 filas, 15 unidades AFP-fondo
+2026-11-26 17:26:52 | 04_analisis | Tabla guardada: tabla1_descriptivos (.csv y .tex)
+2026-11-26 17:26:52 | 04_analisis | Tabla guardada: tabla1b_descriptivos_por_fondo (.csv y .tex)
+2026-11-26 17:26:52 | 04_analisis | Figura guardada: figura1_limite_vs_exterior.png
+2026-11-26 17:26:53 | 04_analisis | Figura guardada: figura2_rentabilidad_acumulada.png
+2026-11-26 17:26:53 | 04_analisis | Figura guardada: figura3_distribucion_rentabilidad.png
+2026-11-26 17:26:53 | 04_analisis | Tabla guardada: tabla2_correlaciones (.csv y .tex)
+2026-11-26 17:26:53 | 04_analisis | Correlaciones descriptivas: no se reporta significancia, porque X1, X3, C1 y C2 se repiten entre fondos cada mes y las observaciones no son independientes.
+2026-11-26 17:26:53 | 04_analisis | Figura guardada: figura4_mapa_correlaciones.png
+2026-11-26 17:26:53 | 04_analisis | Figura guardada: figura5_dispersion_Y_vs_explicativas.png
+2026-11-26 17:26:53 | 04_analisis | Figura guardada: figura6_correlacion_por_fondo.png
+2026-11-26 17:26:53 | 04_analisis | Tabla guardada: tabla2b_correlaciones_por_fondo (.csv y .tex)
+2026-11-26 17:26:53 | 04_analisis | Control DK: el estimador propio reproduce a linearmodels en la muestra completa (dif. 5.8e-16)
+2026-11-26 17:27:23 | 04_analisis | Tabla guardada: tabla3b_cips_sensibilidad_rezagos (.csv y .tex)
+2026-11-26 17:27:23 | 04_analisis | Tabla guardada: tabla3_diagnosticos (.csv y .tex)
+2026-11-26 17:27:23 | 04_analisis | Tabla guardada: tabla3a_diagnosticos_resumen (.csv y .tex)
+2026-11-26 17:27:23 | 04_analisis | Tabla guardada: tabla4_modelo_principal (.csv y .tex)
+2026-11-26 17:27:23 | 04_analisis | Robustez Sin Horizonte: N = 2174 (129 filas de Horizonte fuera; 12 unidades)
+2026-11-26 17:27:24 | 04_analisis | Robustez 4 AFP vigentes desde oct-2013 (balanceado): 12 unidades x 147 meses = 1764 filas (oct-2013 a dic-2025); X1 toma 25 valores distintos
+2026-11-26 17:27:24 | 04_analisis | Robustez Sin abr-2022 ni dic-2022: N = 2279 (24 filas fuera; X2(t−1) de mar-2022, nov-2022)
+2026-11-26 17:27:24 | 04_analisis | Sensibilidad de fechas de X1: 8 registros aproximados desplazados al día 1 del mes siguiente; 24 vigencias explícitas sin cambio; crudo y base sin modificar
+2026-11-26 17:27:24 | 04_analisis | Robustez X1 con vigencia aproximada al mes siguiente: X1 cambia en 7 meses (ene-2010, jun-2010, jul-2010, set-2010, ene-2013, feb-2013, abr-2013)
+2026-11-26 17:27:24 | 04_analisis | Tabla guardada: tabla5_robustez (.csv y .tex)
+2026-11-26 17:27:24 | 04_analisis | Tabla guardada: tabla5a_robustez_seleccion (.csv y .tex)
+2026-11-26 17:27:24 | 04_analisis | Tabla guardada: tabla6_robustez_x1_por_tramos (.csv y .tex)
+2026-11-26 17:27:25 | 04_analisis | Figura guardada: figura7_coeficientes_robustez.png
+2026-11-26 17:27:25 | 04_analisis | Cronología de X1: 32 registros de vigencia de 16 circulares; reproduce el X1 de la base en los 192 meses
+2026-11-26 17:27:25 | 04_analisis | Cronología de X1: enlace oficial verificado para las 16 circulares
+2026-11-26 17:27:25 | 04_analisis | Tabla guardada: tablaA1_cronologia_limite (.csv y .tex)
+2026-11-26 17:27:25 | 04_analisis | Tabla guardada: tablaA2_operacionalizacion (.csv y .tex)
+2026-11-26 17:27:25 | 04_analisis | Cobertura: 2303 observaciones en 15 unidades; balanceado = 1728
+2026-11-26 17:27:25 | 04_analisis | Tabla guardada: tablaA3_cobertura_panel (.csv y .tex)
+2026-11-26 17:27:25 | 04_analisis | Tabla guardada: tabla_metodos_variables (.csv y .tex)
+2026-11-26 17:27:25 | 04_analisis | SHA-256 de la base procesada: f896a5e13d6d5eb00c7b8db72c39ec962f88a5262192250ad28600b4d68e9a23
+2026-11-26 17:27:25 | 04_analisis | Tabla guardada: anexo_datos_codigo (.csv y .tex)
+2026-11-26 17:27:25 | 04_analisis | Tabla guardada: anexo_correspondencia_archivos (.csv y .tex)
+2026-11-26 17:27:25 | 04_analisis | RESUMEN DEL MODELO PRINCIPAL (EF + Driscoll-Kraay, ancho de banda 4)
+2026-11-26 17:27:25 | 04_analisis | N = 2303 | unidades = 15 | R² within = .656
+2026-11-26 17:27:25 | 04_analisis | 
+2026-11-26 17:27:25 | 04_analisis | X1: Límite operativo             b = -0.0183  EE = 0.0119  p = .125    IC95 = [-0.0417; 0.0051]
+2026-11-26 17:27:25 | 04_analisis | X2: % en el exterior (t−1)       b =  0.0015  EE = 0.0065  p = .818    IC95 = [-0.0113; 0.0143]
+2026-11-26 17:27:25 | 04_analisis | X3: Var. tipo de cambio          b =  0.3142  EE = 0.0700  p < .001    IC95 = [0.1769; 0.4515]
+2026-11-26 17:27:25 | 04_analisis | C1: Bolsa mundial (ACWI)         b =  0.3028  EE = 0.0245  p < .001    IC95 = [0.2548; 0.3508]
+2026-11-26 17:27:25 | 04_analisis | C2: Bolsa de Lima (BVL)          b =  0.1984  EE = 0.0184  p < .001    IC95 = [0.1624; 0.2345]
+2026-11-26 17:27:25 | 04_analisis | 
+2026-11-26 17:27:25 | 04_analisis | CD de Pesaran: p < .001 (|ρ| medio = .57) | Wooldridge: p = .002 | ADF de X1: p = .015
+2026-11-26 17:27:25 | 04_analisis | Wald robusto de efectos fijos: χ²(14) = 82.69, p < .001
+2026-11-26 17:27:25 | 04_analisis | CIPS Y (rezagos por AIC): p < .001 -> Se rechaza H0
+2026-11-26 17:27:25 | 04_analisis | CIPS X2(t−1) (rezagos por AIC): p = .043 -> No concluyente: depende del rezago (tabla 3b)
+2026-11-26 17:27:25 | 04_analisis |   Sensibilidad CIPS X2(t−1), rezagos fijos: rechaza H0 al 5 % con 0, 1; no la rechaza con 2, 3, 4.
+2026-11-26 17:27:25 | 04_analisis | Robustez con ΔX2(t−1): b = 0.0118, p = .581. ¿Misma decisión al 5 % que X2(t−1) en el modelo principal (p = .818)? Sí.
+2026-11-26 17:27:25 | 04_analisis | 
+2026-11-26 17:27:25 | 04_analisis | Sin Horizonte (N = 2174): X1 b = -0.0167, p = .168 | X2(t−1) b = 0.0005, p = .939
+2026-11-26 17:27:25 | 04_analisis | Solo 3 AFP completas (balanceado) (N = 1728): X1 b = -0.0191, p = .120 | X2(t−1) b = 0.0035, p = .608
+2026-11-26 17:27:25 | 04_analisis | 4 AFP vigentes desde oct-2013 (balanceado) (N = 1764): X1 b = -0.0273, p = .135 | X2(t−1) b = -0.0006, p = .933
+2026-11-26 17:27:25 | 04_analisis | Sin abr-2022 ni dic-2022 (N = 2279): X1 b = -0.0196, p = .106 | X2(t−1) b = 0.0019, p = .774
+2026-11-26 17:27:25 | 04_analisis | X1 con vigencia aproximada al mes siguiente (N = 2303): X1 b = -0.0181, p = .118 | X2(t−1) b = 0.0015, p = .816
+2026-11-26 17:27:25 | 04_analisis | Índice sintético a dic-2025 (dic-2009 = 100): Fondo 1 = 257.3, Fondo 2 = 276.2, Fondo 3 = 267.0
+2026-11-26 17:27:25 | 04_analisis | 
+2026-11-26 17:27:25 | 04_analisis | DATOS PARA LAS NOTAS DE TABLAS Y FIGURAS
+2026-11-26 17:27:25 | 04_analisis | Asteriscos: * p < .10, ** p < .05, *** p < .01 (calculados con los p-valores sin redondear)
+2026-11-26 17:27:25 | 04_analisis | Errores estándar: Driscoll-Kraay, núcleo de Bartlett, ancho de banda 4 (sensibilidad: 6, 8)
+2026-11-26 17:27:25 | 04_analisis | CIPS: subpanel balanceado de 9 AFP-fondo x 192 meses; rezagos 0-4 (AIC); 2000 réplicas Monte Carlo; semilla 505
+2026-11-26 17:27:25 | 04_analisis | Exclusión de sensibilidad X2: abr-2022, dic-2022 (X2 rezagado de mar-2022, nov-2022)
+2026-11-26 17:27:25 | 04_analisis | Correlaciones: Correlaciones descriptivas: no se reporta significancia, porque X1, X3, C1 y C2 se repiten entre fondos cada mes y las observaciones no son independientes.
+2026-11-26 17:27:25 | 04_analisis | Fin del análisis
