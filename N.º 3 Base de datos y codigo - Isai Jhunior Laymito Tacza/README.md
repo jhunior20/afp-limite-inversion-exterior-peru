@@ -71,7 +71,7 @@ La nueva extracción reescribe los archivos de `datos_crudos/` y agrega líneas 
 - **`X2_pct_ext_lag2` y `X2_pct_ext_lag3`** son el % en el exterior de los meses t−2 y t−3. Se usan solo en la robustez, no en el modelo principal. El 03 los construye con todos los meses disponibles **antes** de aplicar las exclusiones, incluidos dic-2009 y los meses que luego se excluyen, y los une por mes calendario. Así no se pierden datos: hay 2 288 valores de lag2 y 2 273 de lag3. Cuando el mes t−k no existe, la celda queda vacía.
 - Orden de las filas: AFP (Integra, Prima, Profuturo, Horizonte, Habitat), luego fondo y luego mes. Primero van las AFP que operan todo el periodo; el orden no cambia ningún valor.
 - Copia en Excel: `datos_procesados/datos_procesados_2024200505K.xlsx`. La genera `guardar_excel` en la misma corrida que el CSV, así que los dos siempre se actualizan juntos. Tiene una sola hoja con los mismos datos, redondeados a 10 decimales como el CSV. La base oficial y la que lleva SHA-256 es el CSV.
-- Diccionario de variables en tres formatos: `diccionario_variables.csv`, `.xlsx` y `.md`.
+- Diccionario de variables en tres formatos: `diccionario_variables.csv`, `.xlsx` y `.md`. Columnas: variable, rol, definición, fórmula, unidad de medida, frecuencia, fuente exacta, vía y URL o endpoint de origen (`url_endpoint`), como pide el numeral 2.4.1.
 - Observaciones por AFP: Habitat 446, Horizonte 129, Integra 576, Prima 576, Profuturo 576. Se usan los fondos 1, 2 y 3; el Fondo 0 se excluye.
 
 **Regla de frecuencia.** Todas las series se llevan a frecuencia mensual con el **último dato disponible de cada mes** (cierre):

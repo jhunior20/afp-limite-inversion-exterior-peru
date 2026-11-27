@@ -263,8 +263,30 @@ def diccionario() -> pd.DataFrame:
          "100*ln(I_t/I_t-1), último dato válido del mes", "%", "Mensual (desde diaria)",
          "BCRP PD38026MD", "API"),
     ]
-    return pd.DataFrame(filas, columns=["variable", "rol", "definicion", "formula", "unidad",
+    dicc = pd.DataFrame(filas, columns=["variable", "rol", "definicion", "formula", "unidad",
                                         "frecuencia", "fuente", "via"])
+    # URL o endpoint de origen de cada variable (numeral 2.4.1), los mismos que usan el 01 y el 02
+    sbs = "https://intranet2.sbs.gob.pe/estadistica/financiera/{AÑO}/{Mes}/{cuadro}-{mm}{AÑO}.XLS (2015-2025)"
+    sbs_zip = "https://intranet2.sbs.gob.pe/estadistica/spp/{AÑO}/{Mes}/FP-1231-{mm}{AÑO}.ZIP (2009-2014)"
+    api_bcrp = "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/"
+    url_x2 = f"{sbs.replace('{cuadro}', 'FP-1356')}; {sbs_zip}"
+    endpoint = {
+        "periodo": "—",
+        "afp": f"{sbs.replace('{cuadro}', '{FP-1359 o FP-1356}')}; {sbs_zip}",
+        "fondo": f"{sbs.replace('{cuadro}', '{FP-1359 o FP-1356}')}; {sbs_zip}",
+        "Y_rentab": f"{sbs.replace('{cuadro}', 'FP-1359')}; {sbs_zip}",
+        "X1_limite": ("https://www.bcrp.gob.pe/docs/Transparencia/Normas-Legales/Circulares/{AÑO}/"
+                      "Circular-{NNN}-{AÑO}-BCRP.pdf (oficial); copia descargada: "
+                      "https://web.archive.org/web/{marca}id_/{URL oficial}"),
+        "X2_pct_ext": url_x2, "X2_pct_ext_lag1": url_x2, "X2_pct_ext_lag2": url_x2, "X2_pct_ext_lag3": url_x2,
+        "X3_var_tc": api_bcrp + "PN01216PM/json/2009-12/2025-12",
+        "C1_rent_acwi": ('Yahoo Finance (yfinance): yf.download("ACWI", start="2009-12-01", '
+                         'end="2026-01-01", interval="1d", auto_adjust=True)'),
+        "C2_rent_igbvl": api_bcrp + "PD38026MD/json/2009-12-01/2025-12-31",
+    }
+    dicc["url_endpoint"] = dicc["variable"].map(endpoint)
+    assert dicc["url_endpoint"].notna().all(), "Variable sin URL o endpoint en el diccionario"
+    return dicc
 
 
 # --- Copia en Excel (mismos valores que el CSV, redondeados a DECIMALES_BASE) ------------
