@@ -11,6 +11,21 @@
 # Los archivos crudos NO se modifican: solo se leen.
 # =============================================================================
 
+# -----------------------------------------------------------------------------
+# MAPA DEL SCRIPT (guía para la disertación)
+# AQUÍ SE LIMPIAN Y SE UNEN LAS FUENTES para formar la base del artículo.
+#   - Utilidades: leer los crudos, limpiar nombres de AFP y calcular variaciones logarítmicas.
+#   - PASO 3: Y   = rentabilidad mensual (del valor cuota diario de la SBS).
+#   - PASO 4: X2  = % de la cartera en el exterior (de los montos de la SBS) y sus rezagos.
+#   - PASO 5: X1  = límite operativo vigente al cierre de cada mes (de las circulares).
+#   - PASOS 6-8: X3 (tipo de cambio), C1 (ACWI) y C2 (BVL) como variación mensual.
+#   - PASO 9: unión por la llave común (AFP, fondo y mes).
+#   - PASO 10: muestra ene-2010 a dic-2025 y exclusiones documentadas.
+#   - PASO 11: validaciones (si algo no cuadra, el script se detiene).
+#   - PASO 12: guarda la base (CSV + Excel), el diccionario y el registro de exclusiones.
+# Resultado: datos_procesados_2024200505K.csv (2 303 filas x 12 columnas) y su SHA-256.
+# -----------------------------------------------------------------------------
+
 import hashlib
 import datetime as dt
 from pathlib import Path
@@ -125,6 +140,11 @@ def variacion_log_cierre(serie: pd.Series) -> pd.Series:
 
 
 # --- PASO 3: Y (valor cuota diario -> rentabilidad mensual) -------------------------
+# PARA LA DISERTACIÓN: de cada AFP y fondo se toma el valor cuota del último día con dato
+# del mes (cierre) y se calcula Y = 100 * ln(VC del mes / VC del mes anterior).
+# Ejemplo: si el VC pasa de 100 a 101, Y = 100 * ln(1,01) = 0,995 %.
+# Se quita el Fondo 0 y las filas "TOTAL" (no son una AFP). Si cambiara el criterio de
+# cierre (p. ej., promedio del mes en vez del último día), cambiaría toda la variable Y.
 def construir_y(raw: pd.DataFrame) -> pd.DataFrame:
     df = raw.copy()
     df["fecha"] = pd.to_datetime(df["fecha"])
@@ -160,6 +180,10 @@ def construir_y(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 # --- PASO 4: X2 (cartera -> % en el exterior, recalculado con montos) ----------------
+# PARA LA DISERTACIÓN: X2 = 100 * (inversiones en el exterior / total de la cartera),
+# calculado con los MONTOS y no con el % publicado (en feb-2017 la SBS publicó el % como
+# fracción). Si el total es 0, el fondo no tenía cartera y X2 queda vacío (no 0).
+# En el modelo entra X2 del mes anterior (rezago 1); los rezagos 2 y 3 son para robustez.
 def construir_x2(raw: pd.DataFrame) -> pd.DataFrame:
     df = raw.copy()
     df["concepto"] = df["concepto"].str.strip()
@@ -193,6 +217,9 @@ def construir_x2(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 # --- PASO 5: X1 (fechas de vigencia -> límite vigente al cierre de mes) -------------
+# PARA LA DISERTACIÓN: cada circular fija un límite desde una fecha. Para cada mes se
+# busca la última vigencia anterior o igual al fin de mes (merge_asof "hacia atrás").
+# Ejemplo: si un límite rige desde el 15 de enero, enero ya cierra con ese límite.
 def construir_x1(raw: pd.DataFrame, meses: pd.PeriodIndex) -> pd.DataFrame:
     circ = raw.copy()
     circ["fecha_vigencia"] = pd.to_datetime(circ["fecha_vigencia"])
@@ -208,6 +235,10 @@ def construir_x1(raw: pd.DataFrame, meses: pd.PeriodIndex) -> pd.DataFrame:
 
 
 # --- PASOS 6-8: X3, C1, C2 (series comunes) -----------------------------------------
+# PARA LA DISERTACIÓN: las tres son iguales para todas las AFP en un mes dado.
+# X3 = variación mensual del tipo de cambio; C1 = rendimiento mensual del ACWI;
+# C2 = rendimiento mensual del IGBVL. Todas con 100 * ln(cierre del mes / cierre anterior).
+# En C2 se saltan los días "n.d." (feriados) que entrega el BCRP.
 def construir_x3(raw: pd.DataFrame) -> pd.Series:
     s = pd.Series(pd.to_numeric(raw["valor"], errors="coerce").values,
                   index=pd.PeriodIndex([periodo_bcrp_mensual(p) for p in raw["periodo"]], freq="M"))
@@ -232,6 +263,8 @@ def construir_c2(raw: pd.DataFrame) -> pd.Series:
 
 
 # --- Diccionario de variables -------------------------------------------------------
+# PARA LA DISERTACIÓN: aquí se crea el diccionario (numeral 2.4.1): nombre, rol, definición,
+# fórmula, unidad, frecuencia, fuente, vía (API o web) y URL o endpoint de cada variable.
 def diccionario() -> pd.DataFrame:
     filas = [
         ("periodo", "Llave", "Mes de referencia (cierre)", "AAAA-MM", "—", "Mensual", "—", "—"),
@@ -327,11 +360,16 @@ def main() -> None:
     comunes = comunes.reset_index()
 
     # PASO 9: unir (Y y X2 por AFP-fondo-mes; X1, X3, C1, C2 por mes)
+    # PARA LA DISERTACIÓN: aquí se integran las fuentes por la llave común (2.4.1):
+    # la SBS (Y, X2) por AFP, fondo y mes; el BCRP y Yahoo (X1, X3, C1, C2) por mes.
     panel = (y.merge(x2, on=["afp", "fondo", "periodo"], how="left")
                .merge(x1, on="periodo", how="left")
                .merge(comunes, on="periodo", how="left"))
 
     # PASO 10: muestra 2010-01 a 2025-12 (dic-2009 solo fue mes base)
+    # PARA LA DISERTACIÓN: se excluyen 10 filas y cada una queda anotada con su motivo en
+    # registro_exclusiones.csv: 3 sin mes previo (no se puede calcular Y) y 7 por meses
+    # incompletos o fondos sin cartera (total = 0).
     panel = panel[(panel["periodo"] >= meses[0]) & (panel["periodo"] <= meses[-1])].copy()
     # Paso 10a: sin mes previo con valor cuota -> la rentabilidad no se puede calcular
     sin_previo = panel[panel["Y_rentab"].isna()].assign(
@@ -360,6 +398,10 @@ def main() -> None:
     panel["fondo"] = panel["fondo"].astype(int)
 
     # PASO 11: validaciones (el script se detiene si alguna falla)
+    # PARA LA DISERTACIÓN: cada "assert" es un control de calidad: N = 2 303, sin duplicados,
+    # sin vacíos en el modelo, X1 entre 24 % y 50 %, X2 entre 0 % y 100 %, 30 cambios de X1...
+    # Si una fuente cambiara sus datos, el script se detendría aquí en vez de seguir con
+    # una base distinta sin avisar.
     modelo = ["Y_rentab", "X1_limite", "X2_pct_ext_lag1", "X3_var_tc", "C1_rent_acwi", "C2_rent_igbvl"]
     assert len(panel) == N_ESPERADO, f"N = {len(panel)}, se esperaba {N_ESPERADO}"
     assert len(excluidas) == EXCLUSIONES_ESPERADAS, f"Excluidas = {len(excluidas)}, se esperaba {EXCLUSIONES_ESPERADAS}"
@@ -380,6 +422,9 @@ def main() -> None:
         f"cambios X1={cambios_x1}, máx. unidades/mes={max_unid}, X2 lag2={n_l2}, lag3={n_l3}")
 
     # PASO 12: guardar salidas (CSV y Excel de la base en la misma corrida)
+    # PARA LA DISERTACIÓN: al final se calcula el SHA-256 de la base, la "huella digital"
+    # que figura en el README. Si alguien cambiara un solo número de la base, el SHA-256
+    # sería otro (numeral 2.4.6, verificación de integridad).
     # Las variables numéricas se redondean a DECIMALES_BASE decimales: cada sistema calcula los
     # logaritmos con diferencias en el último dígito (del orden de 1e-15), que cambiarían el
     # SHA-256 sin cambiar ningún resultado. Con el redondeo y los saltos de línea LF, el

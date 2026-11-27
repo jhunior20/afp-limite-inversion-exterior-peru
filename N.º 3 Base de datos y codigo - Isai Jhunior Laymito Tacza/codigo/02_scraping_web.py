@@ -22,6 +22,22 @@ Ejecución (desde la raíz del proyecto, DESPUÉS de 01_extraccion_api.py):
     python codigo/02_scraping_web.py
 """
 
+# -----------------------------------------------------------------------------
+# MAPA DEL SCRIPT (guía para la disertación)
+# Este es el script de la VÍA WEB / DESCARGA PROGRAMÁTICA (la segunda vía de la Unidad II).
+#   1. Librerías: requests (descargas), pandas/xlrd/openpyxl (leer Excel), pdfplumber (leer PDF).
+#   2. Parámetros congelados: fechas, URL de la SBS, lista de circulares, pausas.
+#   3-4. Rutas relativas y User-Agent identificable (igual que en el 01).
+#   5. Funciones de apoyo: log, pausas de 1,5 s, reintentos, robots.txt, descarga.
+#   6. Lectura de los Excel de la SBS: aquí se ubican las hojas y columnas ("selectores").
+#   7. SBS: aquí se capta por vía web Y (valor cuota) y X2 (cartera en el exterior):
+#      325 archivos = 61 ZIP (dic-2009 a dic-2014) + 264 XLS (ene-2015 a dic-2025).
+#   2C. BCRP: aquí se capta X1 (límite operativo) leyendo con código los PDF de 16 circulares.
+#   9. Consolidado: junta las 6 variables crudas en datos_crudos_2024200505K.csv.
+#   10. Programa principal: ejecuta todo en orden y deja el resumen en el log.
+# Nada se descarga a mano ni se copia y pega: cada archivo se pide a su URL y se lee con código.
+# -----------------------------------------------------------------------------
+
 # =============================================================================
 # 1. LIBRERÍAS
 # =============================================================================
@@ -53,6 +69,15 @@ warnings.filterwarnings("ignore", message="The xlrd engine is deprecated")
 # =============================================================================
 # 2. PARÁMETROS CONGELADOS DE LA CONSULTA
 # =============================================================================
+# PARA LA DISERTACIÓN:
+# - URL_SBS_XLS / URL_SBS_ZIP son las "plantillas" de dirección de la SBS. El script las
+#   completa con el año, el mes (p. ej., "Setiembre") y la abreviatura ("se") de cada mes.
+#   Si la abreviatura estuviera mal (p. ej., "09"), la SBS respondería 404.
+# - CIRCULARES solo dice QUÉ PDF bajar; los porcentajes y fechas se leen del PDF.
+# - PATRON_AFP y CONCEPTO_EXTERIOR funcionan como "selectores": con ellos el código ubica
+#   la fila de encabezado (nombres de AFP) y la fila "II. INVERSIONES EN EL EXTERIOR".
+# - REUSAR_DESCARGAS = True: si el archivo ya está en datos_crudos/, no se vuelve a pedir.
+#   Con False, se volverían a descargar los 325 archivos (unos 11 minutos).
 FECHA_INICIO = "2009-12-01"   # dic-2009 = mes base del estudio
 FECHA_CORTE = "2025-12-31"    # último día incluido en la extracción
 MATRICULA = "2024200505K"
@@ -132,6 +157,13 @@ NOMBRE_SCRIPT = "02_scraping_web"
 # =============================================================================
 # 5. FUNCIONES DE APOYO: log, incidencias, pausas, robots.txt y descargas
 # =============================================================================
+# PARA LA DISERTACIÓN:
+# - registrar(): escribe cada paso en log_ejecucion.txt (fecha, hora, URL, HTTP, filas).
+# - es_html() / texto_visible(): detectan cuando el portal devuelve una página web en vez
+#   del archivo (así se detectó el anti-bots del BCRP, aunque respondía HTTP 200).
+# - esperar_turno(): pausa de 1,5 s entre solicitudes (regla 2.4.8).
+# - robots_permite(): lee el robots.txt de cada dominio y respeta sus prohibiciones.
+# - descargar_archivo(): pide el archivo, verifica que no sea HTML y lo guarda intacto.
 def rel(ruta: Path) -> str:
     """Ruta relativa a la raíz del proyecto, para el log."""
     return ruta.relative_to(RAIZ).as_posix()
@@ -309,6 +341,14 @@ def descargar_archivo(url: str, destino: Path, fuente: str):
 # =============================================================================
 # 6. LECTURA DE LOS LIBROS DE LA SBS
 # =============================================================================
+# PARA LA DISERTACIÓN: AQUÍ SE LEEN CON CÓDIGO LOS EXCEL DE LA SBS (el "parseo").
+# - detectar_formato() / abrir_libro(): algunos .XLS son en realidad .xlsx; se mira el
+#   inicio del archivo para usar el lector correcto (xlrd u openpyxl).
+# - buscar_hoja(): busca la hoja por su nombre (VC-Diario-Fondo1, Fondo1xIntru, etc.).
+# - fila_encabezado(): ubica la fila con los nombres de las AFP (Habitat, Integra...).
+# - leer_valor_cuota(): Y = valor cuota diario de cada AFP y fondo.
+# - leer_cartera(): X2 = cartera por instrumento (monto y %) de cada AFP y fondo.
+# Si la SBS cambiara el nombre de una hoja, buscar_hoja() no la hallaría y el log lo avisaría.
 def detectar_formato(contenido: bytes) -> str:
     """Formato real del libro según sus primeros bytes (la extensión .XLS a veces miente)."""
     if contenido[:4] == b"\xd0\xcf\x11\xe0":
@@ -474,6 +514,14 @@ def leer_cartera(libro: pd.ExcelFile, periodo: str, origen: str) -> list:
 # =============================================================================
 # 7. DESCARGA Y LECTURA DE LA SBS (2A: XLS 2015-2025 · 2B: ZIP 2009-2014)
 # =============================================================================
+# PARA LA DISERTACIÓN: AQUÍ SE CAPTAN POR VÍA WEB Y (valor cuota) Y X2 (% en el exterior).
+# procesar_sbs() recorre los meses y para cada uno:
+#   1) arma la URL con la plantilla (año, mes y abreviatura),
+#   2) descarga el archivo (con pausa y revisión de robots.txt) y lo guarda intacto,
+#   3) lo abre y lee las hojas con las funciones de la sección 6.
+# Hasta dic-2014 la SBS publica un ZIP con el boletín completo (FP-1231); se descomprime
+# con extraer_zip_seguro(). Desde ene-2015 publica dos XLS sueltos por mes:
+# FP-1359 (valor cuota) y FP-1356 (cartera). Total: 61 ZIP + 264 XLS = 325 archivos.
 def extraer_zip_seguro(ruta_zip: Path, carpeta: Path) -> list:
     """Descomprime el ZIP verificando que ningún miembro se salga de `carpeta`."""
     carpeta.mkdir(parents=True, exist_ok=True)
@@ -569,6 +617,19 @@ def procesar_sbs():
 # Todos los porcentajes y fechas salen de LEER los PDF con código; la lista
 # CIRCULARES solo indica qué documentos descargar.
 # =============================================================================
+# PARA LA DISERTACIÓN: AQUÍ SE CAPTA X1 (límite operativo de inversión en el exterior).
+#   1) buscar_copia(): consulta el índice CDX de Internet Archive (API pública) y ubica la
+#      copia más antigua del PDF oficial del BCRP.
+#   2) descargar_pdf(): baja los bytes originales ("id_") y guarda el PDF intacto, con su
+#      SHA-256 (huella que prueba que el archivo no se editó).
+#   3) extraer_texto(): pdfplumber convierte el PDF en texto.
+#   4) parsear_circular(): con expresiones regulares lee la fecha de la circular, la
+#      circular que deja sin efecto y el % del literal d (con su fecha de vigencia).
+#   5) extraer_x1(): junta todo en datos_crudos_bcrp_circulares y revisa que cada circular
+#      deje sin efecto a la anterior (cadena completa de 16 circulares).
+# ¿Por qué Internet Archive? www.bcrp.gob.pe tiene un anti-bots (Incapsula) que bloquea las
+# descargas automáticas. No se intentó evadirlo: el docente autorizó (verbalmente) usar las
+# copias archivadas de los mismos PDF (ver incidencias_fuente.md).
 MESES_NUM = {"enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,
              "julio": 7, "agosto": 8, "setiembre": 9, "septiembre": 9, "octubre": 10,
              "noviembre": 11, "diciembre": 12}
@@ -684,6 +745,10 @@ def extraer_texto(ruta_pdf: Path) -> str:
     return " ".join(texto.split())
 
 
+# PARA LA DISERTACIÓN: esta función es el "selector" de los PDF. Ejemplo: en el texto
+# "A partir del 15 de enero 37,0%", la expresión regular captura el día (15), el mes
+# (enero) y el porcentaje (37,0). Si la circular solo dice un % (p. ej., "22%"), se toma
+# la fecha de la circular como vigencia aproximada.
 def parsear_circular(texto: str):
     """
     Lee el texto de una circular y devuelve (fecha_circular, deja_sin_efecto, filas).
@@ -806,6 +871,9 @@ def extraer_x1() -> pd.DataFrame:
 # =============================================================================
 # 9. CONSOLIDADO DE LAS 6 VARIABLES (bloques uno al costado del otro)
 # =============================================================================
+# PARA LA DISERTACIÓN: datos_crudos_2024200505K.csv junta las 6 variables crudas (Y, X1,
+# X2, X3, C1, C2) una al costado de otra, SIN unirlas por fecha. Es solo una recopilación;
+# la unión por mes, AFP y fondo se hace en el 03.
 def leer_crudo_api(nombre: str, columnas: list) -> pd.DataFrame:
     """Lee un CSV crudo del script 01; si no existe, avisa y devuelve un bloque vacío."""
     ruta = DIR_CRUDOS / f"datos_crudos_api_{nombre}_{MATRICULA}.csv"
@@ -858,6 +926,9 @@ def construir_consolidado(y: pd.DataFrame, x1: pd.DataFrame, x2: pd.DataFrame) -
 # =============================================================================
 # 10. PROGRAMA PRINCIPAL
 # =============================================================================
+# PARA LA DISERTACIÓN: main() ejecuta en orden: (1) SBS (Y y X2) y guarda sus crudos,
+# (2) circulares del BCRP (X1), (3) consolidado y (4) resumen en el log: cuántos archivos
+# de la SBS llegaron (325/325) y cuántas filas tiene cada variable.
 def main() -> None:
     registrar("=" * 70)
     registrar(f"INICIO | FECHA_INICIO={FECHA_INICIO} | FECHA_CORTE={FECHA_CORTE} | "

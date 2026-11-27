@@ -17,6 +17,20 @@ Ejecución (desde la raíz del proyecto):
     python codigo/01_extraccion_api.py
 """
 
+# -----------------------------------------------------------------------------
+# MAPA DEL SCRIPT (guía para la disertación)
+# Este es el script de la VÍA API (la primera de las dos vías que exige la Unidad II).
+#   1. Librerías: requests (pedir datos a la API), yfinance (Yahoo Finance), pandas (tablas).
+#   2. Parámetros congelados: FECHA_INICIO, FECHA_CORTE, códigos de serie, ticker y pausas.
+#   3. Rutas relativas: todo se guarda dentro del proyecto, nunca en C:\Users\...
+#   4. User-Agent: el script se identifica ante el servidor como "UNCP-FinanzasI-2024200505K".
+#   5. Funciones de apoyo: log con fecha y hora, pausas, reintentos y revisión de robots.txt.
+#   6. BCRPData: aquí se captan por API X3 (tipo de cambio) y C2 (índice de la BVL).
+#   7. Yahoo Finance: aquí se capta por API C1 (ETF ACWI, bolsa mundial).
+#   8. Programa principal: llama a 6 y 7 y deja un resumen en log_ejecucion.txt.
+# Resultado: archivos en datos_crudos/ tal como llegan de la fuente (sin limpiar).
+# -----------------------------------------------------------------------------
+
 # =============================================================================
 # 1. LIBRERÍAS
 # =============================================================================
@@ -37,6 +51,12 @@ from dotenv import load_dotenv
 # =============================================================================
 # 2. PARÁMETROS CONGELADOS DE LA CONSULTA (no usar fechas dinámicas tipo "hoy")
 # =============================================================================
+# PARA LA DISERTACIÓN: las fechas son constantes (numeral 2.4.5), así la consulta es
+# siempre la misma aunque se ejecute otro día.
+# - Si cambio FECHA_CORTE (p. ej., a "2024-12-31"), la API devuelve menos meses y la
+#   base tendría menos observaciones.
+# - Si cambio el código de serie (p. ej., PN01216PM), descargaría otra variable del BCRP.
+# - Si bajo PAUSA_SEGUNDOS a menos de 1, incumpliría la regla de cortesía del 2.4.8.
 FECHA_INICIO = "2009-12-01"   # dic-2009 = mes base del estudio
 FECHA_CORTE = "2025-12-31"    # último día incluido en la extracción
 MATRICULA = "2024200505K"
@@ -70,6 +90,8 @@ MAX_REINTENTOS = 3       # reintentos SOLO ante error de red o HTTP 5xx
 # =============================================================================
 # 3. RUTAS RELATIVAS DEL PROYECTO (nunca C:\Users\...)
 # =============================================================================
+# PARA LA DISERTACIÓN: RAIZ es la carpeta que contiene a codigo/. Desde ahí se arman
+# todas las rutas, por eso el proyecto corre igual en cualquier computadora.
 try:
     # Caso normal: el script está en <raíz>/codigo/
     RAIZ = Path(__file__).resolve().parent.parent
@@ -91,6 +113,9 @@ for carpeta in (DIR_CRUDOS, DIR_BCRP, DIR_YAHOO):
 # =============================================================================
 # 4. USER-AGENT IDENTIFICABLE (con contacto opcional desde .env)
 # =============================================================================
+# PARA LA DISERTACIÓN: el User-Agent es la "tarjeta de presentación" del script ante el
+# servidor (numeral 2.4.8). Ninguna fuente pide clave de API; el .env es opcional y solo
+# agrega un contacto. La SESION reutiliza la conexión en todas las solicitudes.
 load_dotenv(RAIZ / ".env")
 _contacto = os.getenv("USER_AGENT_CONTACTO", "").strip()
 USER_AGENT = (
@@ -107,6 +132,14 @@ NOMBRE_SCRIPT = "01_extraccion_api"
 # =============================================================================
 # 5. FUNCIONES DE APOYO: log, incidencias, pausas, robots.txt y descargas
 # =============================================================================
+# PARA LA DISERTACIÓN:
+# - registrar(): cada paso queda en log_ejecucion.txt con fecha, hora, HTTP y filas
+#   (es la evidencia de cuándo se extrajo, numeral 2.4.5).
+# - esperar_turno(): obliga a esperar 1,5 s entre solicitudes.
+# - solicitar(): hace el GET; si falla la red o hay error 5xx del servidor, reintenta.
+#   Un 404 no se reintenta (el archivo no existe).
+# - robots_permite(): antes de pedir un dato, lee el robots.txt del dominio y respeta
+#   lo que prohíba.
 def registrar(mensaje: str) -> None:
     """Escribe una línea con fecha y hora en consola y en log_ejecucion.txt (modo append)."""
     linea = f"{datetime.now():%Y-%m-%d %H:%M:%S} | {NOMBRE_SCRIPT} | {mensaje}"
@@ -220,6 +253,14 @@ def guardar_csv_xlsx(df: pd.DataFrame, nombre_base: str, hoja: str, leeme: dict)
 # =============================================================================
 # 6. BCRPData: descarga de X3 y C2
 # =============================================================================
+# PARA LA DISERTACIÓN: AQUÍ SE CAPTAN POR API X3 Y C2.
+# El endpoint tiene esta forma:
+#   https://estadisticas.bcrp.gob.pe/estadisticas/series/api/{código}/json/{inicio}/{fin}
+#   - {código}: la serie (PN01216PM = tipo de cambio; PD38026MD = IGBVL).
+#   - json: formato de respuesta. {inicio}/{fin}: AAAA-MM si es mensual, AAAA-MM-DD si es diaria.
+# Pasos: (1) revisar robots.txt, (2) pedir la URL, (3) guardar el JSON original intacto,
+# (4) convertirlo en tabla (una fila por periodo) y (5) guardar el crudo en .csv y .xlsx.
+# Se eligió la API del BCRP porque es la fuente oficial y no exige clave.
 def periodo_consulta(frecuencia: str):
     """Arma el tramo inicio/fin que exige la API según la frecuencia de la serie."""
     if frecuencia == "mensual":
@@ -300,6 +341,12 @@ def extraer_serie_bcrp(variable: str, info: dict):
 # =============================================================================
 # 7. YAHOO FINANCE: descarga de C1 (ETF ACWI)
 # =============================================================================
+# PARA LA DISERTACIÓN: AQUÍ SE CAPTA POR API C1 (bolsa mundial, ETF ACWI).
+# - yf.download pide los precios diarios del ticker ACWI entre FECHA_INICIO y FECHA_CORTE.
+# - end es "exclusivo" (no incluye ese día), por eso se suma un día a FECHA_CORTE.
+# - auto_adjust=True: precios ajustados por dividendos y splits. Por eso, si se vuelve a
+#   descargar otro día, Yahoo puede recalcular decimales históricos (está en el README).
+# - Si cambio el ticker (p. ej., "SPY"), el control C1 sería la bolsa de EE. UU., no la mundial.
 def extraer_acwi():
     """Descarga ACWI diario con yfinance, guarda el CSV original y el crudo de C1."""
     # end es EXCLUSIVO en yfinance: se suma un día para incluir FECHA_CORTE
@@ -354,6 +401,8 @@ def extraer_acwi():
 # =============================================================================
 # 8. PROGRAMA PRINCIPAL
 # =============================================================================
+# PARA LA DISERTACIÓN: main() ejecuta todo en orden: primero las dos series del BCRP,
+# luego ACWI de Yahoo, y al final escribe en el log cuántas filas trajo cada variable.
 def main() -> None:
     registrar("=" * 70)
     registrar(f"INICIO | FECHA_INICIO={FECHA_INICIO} | FECHA_CORTE={FECHA_CORTE} | "

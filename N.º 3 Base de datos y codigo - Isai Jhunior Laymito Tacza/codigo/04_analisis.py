@@ -17,6 +17,21 @@
 # Los resultados se interpretan como asociaciones, no como efectos causales.
 # =============================================================================
 
+# -----------------------------------------------------------------------------
+# MAPA DEL SCRIPT (guía para la disertación)
+# AQUÍ SE GENERAN TODAS LAS TABLAS Y FIGURAS DEL ARTÍCULO, solo desde la base procesada.
+#   1) Descriptivos ............ Tabla 2 del artículo
+#   2) Figuras descriptivas .... Figuras 1, 2 y 3 del artículo
+#   3) Correlaciones ........... Figura 4 del artículo (dispersión) y matriz citada en el texto
+#   4) Diagnósticos ............ Tabla 3 del artículo (VIF, CD de Pesaran, Wooldridge, CIPS...)
+#   5) Modelo principal ........ Tabla 4 del artículo (efectos fijos + errores Driscoll-Kraay)
+#   6) Robustez ................ Figura 5 del artículo y tablas 5, 5a y 6
+#   7) Métodos y anexos ........ Tabla 1 y Tablas A1 a A4 del artículo
+#   Final: resumen_resultados.txt con las cifras clave.
+# Cada salida se guarda en salidas/ (tablas en .csv y .tex para LaTeX; figuras en .png).
+# La lista CORRESPONDENCIA (más abajo) relaciona cada archivo con su número en el artículo.
+# -----------------------------------------------------------------------------
+
 import datetime as dt
 import hashlib
 import platform
@@ -50,6 +65,13 @@ def mes_es(periodo) -> str:
 
 
 # --- Parámetros congelados ----------------------------------------------------
+# PARA LA DISERTACIÓN:
+# - SEMILLA = 505 (últimos dígitos de la matrícula, numeral 2.4.4). Fija la simulación de
+#   Monte Carlo del CIPS; con otra semilla, los valores críticos del CIPS variarían un poco.
+# - ANCHO_BANDA = 4: cuántos meses de autocorrelación corrige Driscoll-Kraay (regla de
+#   Newey-West con T = 192). Con 6 u 8 cambian los errores estándar; por eso se prueban en
+#   la robustez.
+# - COVID, AFP_SALIDA, MESES_DISCREPANCIA_X2: definen las pruebas de robustez.
 CODIGO = "2024200505K"
 FECHA_INICIO = "2009-12-01"             # dic-2009: mes base (índice de la figura 2 = 100)
 FECHA_CORTE = "2025-12-31"
@@ -222,6 +244,9 @@ def cargar_panel() -> pd.DataFrame:
 
 
 # --- 1) Descriptivos ------------------------------------------------------------------
+# PARA LA DISERTACIÓN: AQUÍ SE CREA LA TABLA 2 DEL ARTÍCULO (tabla1_descriptivos): N, media,
+# desviación estándar, mínimo, percentiles y máximo de cada variable del modelo.
+# También tabla1b_descriptivos_por_fondo (rentabilidad y % en el exterior por fondo).
 def tabla_descriptivos(df: pd.DataFrame) -> None:
     vars_ = ["Y_rentab", "X1_limite", "X2_pct_ext_lag1", "X3_var_tc", "C1_rent_acwi", "C2_rent_igbvl"]
     filas = []
@@ -254,6 +279,9 @@ def eje_fechas(ax) -> None:
     ax.set_xlim(pd.Timestamp("2010-01-01"), pd.Timestamp("2026-06-01"))
 
 
+# PARA LA DISERTACIÓN: AQUÍ SE CREA LA FIGURA 1 DEL ARTÍCULO: el límite operativo (X1,
+# línea en escalón) junto al % de la cartera en el exterior de cada tipo de fondo
+# (promedio entre AFP). Permite ver qué tan cerca del límite estuvo la inversión en el exterior.
 def figura_limite_vs_exterior(df: pd.DataFrame) -> None:
     """Figura 1, en un solo eje (%): límite operativo X1 (uno solo para todo el sistema) y % de la
     cartera invertido en el exterior por tipo de fondo, PROMEDIO SIMPLE entre las AFP disponibles
@@ -275,6 +303,8 @@ def figura_limite_vs_exterior(df: pd.DataFrame) -> None:
     guardar_figura(fig, "figura1_limite_vs_exterior")
 
 
+# PARA LA DISERTACIÓN: AQUÍ SE CREA LA FIGURA 2 DEL ARTÍCULO: índice de rentabilidad
+# acumulada por tipo de fondo, con dic-2009 = 100 (si el índice llega a 200, el fondo duplicó).
 def figura_rentabilidad_acumulada(df: pd.DataFrame) -> dict:
     """Figura 2. Índice sintético por tipo de fondo, base dic-2009 = 100.
     Cada mes se promedia (promedio simple) la rentabilidad logarítmica de las AFP disponibles
@@ -303,6 +333,8 @@ def figura_rentabilidad_acumulada(df: pd.DataFrame) -> dict:
     return finales
 
 
+# PARA LA DISERTACIÓN: AQUÍ SE CREA LA FIGURA 3 DEL ARTÍCULO: diagrama de cajas de la
+# rentabilidad mensual por fondo (el Fondo 3, más riesgoso, tiene la caja más ancha).
 def figura_distribucion(df: pd.DataFrame) -> None:
     fig, ax = plt.subplots(figsize=(6.5, 3.0))
     datos = [df.loc[df["fondo"] == f, "Y_rentab"].values for f in [1, 2, 3]]
@@ -330,6 +362,9 @@ def figura_distribucion(df: pd.DataFrame) -> None:
 
 
 # --- 3) Correlaciones -----------------------------------------------------------------
+# PARA LA DISERTACIÓN: AQUÍ SE CALCULA LA MATRIZ DE CORRELACIONES (tabla2_correlaciones,
+# citada en el texto) y su mapa de calor (figura4_mapa_correlaciones, solo en el repositorio).
+# Son descriptivas: no llevan p-valores porque X1, X3, C1 y C2 se repiten entre fondos.
 def correlaciones(df: pd.DataFrame) -> pd.DataFrame:
     vars_ = ["Y_rentab"] + VARS_X
     n = len(vars_)
@@ -367,6 +402,8 @@ def correlaciones(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(r, index=vars_, columns=vars_)
 
 
+# PARA LA DISERTACIÓN: AQUÍ SE CREA LA FIGURA 4 DEL ARTÍCULO (archivo figura5_dispersion):
+# un gráfico de puntos de la rentabilidad (Y) frente a cada variable explicativa, con su recta.
 def figura_dispersion(df: pd.DataFrame) -> None:
     """Y frente a cada explicativa: puntos por tipo de fondo + recta MCO simple (descriptiva, sin IC).
     X1 se desplaza levemente en horizontal solo para visualizar (se explica en la nota del artículo)."""
@@ -399,6 +436,8 @@ def figura_dispersion(df: pd.DataFrame) -> None:
     guardar_figura(fig, "figura5_dispersion_Y_vs_explicativas")
 
 
+# PARA LA DISERTACIÓN: correlación de Y con cada explicativa, separada por fondo
+# (figura6 y tabla2b; solo en el repositorio, como apoyo).
 def figura_correlacion_por_fondo(df: pd.DataFrame) -> pd.DataFrame:
     filas = []
     for v in VARS_X:
@@ -433,6 +472,15 @@ def figura_correlacion_por_fondo(df: pd.DataFrame) -> pd.DataFrame:
 
 
 # --- 4) Diagnósticos -------------------------------------------------------------------
+# PARA LA DISERTACIÓN: AQUÍ SE HACEN LAS PRUEBAS QUE JUSTIFICAN EL MÉTODO (Tabla 3 del artículo).
+# - VIF: ¿las explicativas están demasiado correlacionadas entre sí? (multicolinealidad)
+# - CD de Pesaran: ¿los fondos se mueven juntos el mismo mes? (dependencia transversal)
+# - Wooldridge: ¿el error de un mes se arrastra al siguiente? (autocorrelación)
+# - CIPS de Pesaran: ¿las series son estacionarias? (raíz unitaria, admite dependencia
+#   transversal; sus valores críticos se simulan con Monte Carlo y la semilla 505)
+# - Wald robusto: ¿conviene efectos fijos en vez de MCO agrupado?
+# Si hay dependencia transversal y autocorrelación, los errores estándar comunes fallan;
+# por eso el modelo principal usa errores de Driscoll-Kraay.
 def residuos_ef(df: pd.DataFrame) -> pd.Series:
     d = df.set_index(["unidad", "fecha"])
     res = PanelOLS(d["Y_rentab"], d[VARS_X], entity_effects=True).fit()
@@ -578,6 +626,8 @@ def decision_cips(sens: pd.DataFrame, col: str) -> str:
     return decisiones.pop() if len(decisiones) == 1 else "No concluyente: depende del rezago (tabla 3b)"
 
 
+# PARA LA DISERTACIÓN: AQUÍ SE CREA LA TABLA 3 DEL ARTÍCULO (tabla3a_diagnosticos_resumen)
+# y la versión completa (tabla3_diagnosticos, en el repositorio).
 def diagnosticos(df: pd.DataFrame) -> dict:
     filas = []      # [prueba, aplicada a, estadístico, p, nota] con valores SIN redondear
     X = sm.add_constant(df[VARS_X])
@@ -645,6 +695,12 @@ def diagnosticos(df: pd.DataFrame) -> dict:
 
 
 # --- 5) y 6) Modelos -------------------------------------------------------------------
+# PARA LA DISERTACIÓN: AQUÍ SE ESTIMA EL MODELO.
+# Y = b1*X1 + b2*X2(t-1) + b3*X3 + c1*C1 + c2*C2 + efecto fijo de cada AFP-fondo + error
+# - Efectos fijos: cada AFP-fondo tiene su propio nivel promedio de rentabilidad.
+# - Driscoll-Kraay: errores estándar robustos a dependencia entre fondos y autocorrelación.
+# - validar_dk(): comprueba el cálculo propio de Driscoll-Kraay contra la librería linearmodels.
+# Si quitara los efectos fijos, sería MCO agrupado (columna 1 de la Tabla 4).
 def cov_driscoll_kraay(Xm: np.ndarray, e: np.ndarray, periodos: pd.PeriodIndex, banda: int,
                        gl_extra: int = 0) -> np.ndarray:
     """Matriz de covarianzas de Driscoll-Kraay (núcleo de Bartlett) que RESPETA EL CALENDARIO:
@@ -732,6 +788,8 @@ def celda(res, v):
     return f"{b:.4f}{estrellas(p)}", f"({se:.4f})", b, p, ci["lower"], ci["upper"]
 
 
+# PARA LA DISERTACIÓN: AQUÍ SE CREA LA TABLA 4 DEL ARTÍCULO: (1) MCO agrupado, (2) efectos
+# fijos con errores clásicos y (3) efectos fijos con Driscoll-Kraay = MODELO PRINCIPAL.
 def tabla_principal(df: pd.DataFrame):
     modelos = {
         "(1) MCO agrupado (DK)": estimar(df, VARS_X, efectos=False),
@@ -759,6 +817,10 @@ def tabla_principal(df: pd.DataFrame):
     return modelos["(3) Efectos fijos (DK), principal"]
 
 
+# PARA LA DISERTACIÓN: AQUÍ SE HACEN LAS PRUEBAS DE ROBUSTEZ: se vuelve a estimar el modelo
+# cambiando una cosa a la vez (sin 2020-2021, sin Horizonte, solo AFP completas, por fondo,
+# subperiodos, otros rezagos de X2, otro ancho de banda...). Si los signos y la significancia
+# se mantienen, el resultado es "robusto". Salidas: tabla5_robustez y tabla5a (selección).
 def robustez(df: pd.DataFrame, principal):
     especs = []      # (nombre, resultado, N, ancho de banda DK)
     especs.append((ESP_PRINCIPAL, principal, len(df), ANCHO_BANDA))
@@ -856,6 +918,9 @@ def robustez(df: pd.DataFrame, principal):
                                         "ic_inf", "ic_sup"])
 
 
+# PARA LA DISERTACIÓN: X1 por tramos de régimen (tabla6, citada en el texto): en vez de
+# tratar el límite como un número continuo, usa variables 0/1 para los tramos >30-40 %,
+# >40-<50 % y = 50 %, comparados con el tramo base de 24-30 %.
 def robustez_tramos_x1(df: pd.DataFrame) -> None:
     """X1 por tramos (régimen regulatorio) en lugar del nivel continuo. Base: 24-30 %."""
     d = df.copy()
@@ -871,6 +936,9 @@ def robustez_tramos_x1(df: pd.DataFrame) -> None:
     guardar_tabla(t, "tabla6_robustez_x1_por_tramos", alinear="lrr")
 
 
+# PARA LA DISERTACIÓN: AQUÍ SE CREA LA FIGURA 5 DEL ARTÍCULO (archivo figura7_coeficientes):
+# el coeficiente de X1, X2 y X3 en cada especificación, con su intervalo de confianza al 95 %.
+# Si el intervalo cruza el 0, ese coeficiente no es significativo en esa especificación.
 def figura_coeficientes(coefs: pd.DataFrame) -> None:
     """Coeficientes e IC 95 % de X1, X2 y X3 en todas las especificaciones."""
     vars_fig = ["X1_limite", "X2_pct_ext_lag1", "X3_var_tc"]
@@ -953,6 +1021,9 @@ def x1_vigencia_desplazada(df: pd.DataFrame):
     return df["periodo"].map(serie).values, cambian
 
 
+# PARA LA DISERTACIÓN: AQUÍ SE CREA LA TABLA A3 DEL ARTÍCULO (tablaA1_cronologia_limite):
+# las 16 circulares, el % que fijó cada una, desde cuándo rige y su enlace oficial del BCRP.
+# Además comprueba que el crudo de X1 reproduce exactamente el X1 de la base.
 def tabla_cronologia_limite(df: pd.DataFrame) -> None:
     """Tabla A1: un registro por FECHA DE VIGENCIA (una circular puede fijar varios cambios).
     Lee el crudo de X1 sin modificarlo, aplica la misma regla del 03 (registro vigente al cierre
@@ -1015,6 +1086,8 @@ SIMBOLO = {"Y_rentab": "Y", "X1_limite": "X1", "X2_pct_ext": "X2(t)", "X2_pct_ex
            "C1_rent_acwi": "C1", "C2_rent_igbvl": "C2"}
 
 
+# PARA LA DISERTACIÓN: AQUÍ SE CREA LA TABLA A2 DEL ARTÍCULO (operacionalización), leída
+# directamente del diccionario de variables que generó el 03.
 def tabla_operacionalizacion() -> None:
     """Tabla A2: operacionalización generada desde el diccionario (sin las llaves del panel)."""
     d = pd.read_csv(ARCHIVO_DICC, dtype=str, encoding="utf-8-sig").fillna("")
@@ -1029,6 +1102,8 @@ def tabla_operacionalizacion() -> None:
     guardar_tabla(t, "tablaA2_operacionalizacion", alinear="lllllllll")
 
 
+# PARA LA DISERTACIÓN: cobertura del panel (tablaA3_cobertura_panel, en el repositorio):
+# para cada AFP-fondo, su primer y último mes, observaciones y filas excluidas.
 def tabla_cobertura(df: pd.DataFrame) -> None:
     """Tabla A3: cobertura por AFP-fondo desde la base y el registro de exclusiones."""
     excl = pd.read_csv(ARCHIVO_EXCL, dtype=str, encoding="utf-8-sig")
@@ -1078,6 +1153,8 @@ ROL_METODOS = {
 }
 
 
+# PARA LA DISERTACIÓN: AQUÍ SE CREA LA TABLA 1 DEL ARTÍCULO (sección Métodos): variable,
+# rol y definición de cada variable del modelo, tomadas del diccionario.
 def tabla_variables_metodos() -> None:
     """Tabla resumida para Métodos (Variable, Rol, Definición), generada desde el diccionario
     (la misma fuente de la tabla A2 de operacionalización)."""
@@ -1091,6 +1168,9 @@ def tabla_variables_metodos() -> None:
     guardar_tabla(t, "tabla_metodos_variables", alinear="lll")
 
 
+# PARA LA DISERTACIÓN: AQUÍ SE CREA LA TABLA A1 DEL ARTÍCULO (anexo de datos y código, pedido
+# en el numeral 2.2): repositorio, endpoints, ventana, fechas de extracción y SHA-256 de la
+# base, que se calcula de nuevo en cada ejecución.
 def tabla_datos_codigo() -> None:
     """Tabla del anexo: repositorio, código, endpoints, ventana, fechas, base y SHA-256 (calculado)."""
     base = pd.read_csv(ARCHIVO_DATOS)
@@ -1156,6 +1236,8 @@ CORRESPONDENCIA = [
 ]
 
 
+# PARA LA DISERTACIÓN: AQUÍ SE CREA LA TABLA A4 DEL ARTÍCULO: qué archivo de salidas/ es cada
+# tabla y figura del artículo (prueba que todas se regeneran con este script).
 def tabla_correspondencia() -> None:
     """Tabla del anexo que relaciona cada tabla y figura del artículo con su archivo.
     Comprueba que cada archivo exista (salvo esta misma tabla y el resumen, que se escriben después)."""
@@ -1171,6 +1253,8 @@ def tabla_correspondencia() -> None:
 
 
 # --- Proceso principal ---------------------------------------------------------------
+# PARA LA DISERTACIÓN: main() llama a cada bloque en el orden del artículo y al final escribe
+# resumen_resultados.txt con los coeficientes, p-valores e intervalos del modelo principal.
 def main() -> None:
     DIR_SAL.mkdir(parents=True, exist_ok=True)
     log("Inicio del análisis")
